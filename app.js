@@ -10,8 +10,9 @@
   const STORE_KEY = 'pizza-demo-v1';
 
   // מספר וואטסאפ: קבוע מ-config.js. ל-demo אפשר לעקוף עם ?wa=9725XXXXXXX (נשמר בדפדפן).
-  if (PARAMS.get('wa')) localStorage.setItem('pizza-demo-wa', PARAMS.get('wa').replace(/\D/g, ''));
-  const WA = localStorage.getItem('pizza-demo-wa') || WHATSAPP_NUMBER;
+  const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* storage unavailable */ } } };
+  if (PARAMS.get('wa')) ls.set('pizza-demo-wa', PARAMS.get('wa').replace(/\D/g, ''));
+  const WA = ls.get('pizza-demo-wa') || WHATSAPP_NUMBER;
 
   /* ---------------- אייקונים מינימליים (קו אחד) ---------------- */
   const svg = inner => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
@@ -98,8 +99,9 @@
 
   /* ---------------- מצב ---------------- */
   const state = { cart: [], mode: 'delivery', town: '', name: '', phone: '', address: '', notes: '', payment: CONFIG.payment[0].id, dealDrink: '' };
-  try { Object.assign(state, JSON.parse(localStorage.getItem(STORE_KEY) || '{}')); } catch (e) { /* ignore */ }
-  const save = () => localStorage.setItem(STORE_KEY, JSON.stringify(state));
+  try { Object.assign(state, JSON.parse(ls.get(STORE_KEY) || '{}')); } catch (e) { /* ignore */ }
+  if (!Array.isArray(state.cart)) state.cart = [];
+  const save = () => ls.set(STORE_KEY, JSON.stringify(state));
   let status = shopStatus();
   const cats = CONFIG.menu;
   const findCat = id => cats.find(c => c.id === id);
