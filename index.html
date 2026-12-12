@@ -3,61 +3,91 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>פיצה בצומת – הזמנה אונליין (דמו)</title>
-  <meta name="description" content="אתר הדגמה להזמנות אונליין – פיצה בצומת">
-  <meta name="theme-color" content="#F26B1D">
+  <title>פיצה בצומת – הזמנה אונליין</title>
+  <meta name="claude:search" content="אתר הזמנות דמו לפיצרייה: תפריט פיצות, לחם שום, פסטות, סלטים, קינוחים ושתייה בעברית, סל קניות, בחירת יישוב למשלוח עם מינימום ודמי משלוח, ושליחת ההזמנה כהודעת וואטסאפ. Demo online-ordering page for a pizza shop, Hebrew, right-to-left, mobile-first, white minimal design with round food photos.">
+  <meta name="description" content="פיצה בצומת – פיצות, לחם שום ופסטות. משלוחים ליישובי בנימין ולבסיסים הסמוכים. הזמנה אונליין (דמו).">
+  <meta name="theme-color" content="#ffffff">
   <meta name="robots" content="noindex">
+  <link rel="icon" href="assets/logo.png">
+  <link rel="apple-touch-icon" href="assets/logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Secular+One&family=Noto+Sans+Hebrew:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
-  <header class="hero" id="hero">
-    <div class="hero-top">
-      <div class="logo-slot" aria-hidden="true"><span>🍕</span></div>
-      <div class="hero-text">
-        <h1 id="shop-name"></h1>
-        <p class="hero-address" id="shop-address"></p>
-        <p class="kosher" id="shop-kosher"></p>
-      </div>
+  <div class="topbar" id="topbar">
+    <div class="wrap">
+      <a class="brand" href="#top"><img src="assets/logo.png" alt=""><span id="brand-name"></span></a>
+      <nav class="topnav" aria-label="ניווט">
+        <a href="#menu">תפריט</a>
+        <a href="#delivery">משלוחים</a>
+        <a href="#hours">שעות</a>
+      </nav>
+      <button class="topcart" id="topcart" type="button">סל <b id="topcart-count"></b></button>
     </div>
-    <div class="status" id="status" role="status" aria-live="polite"></div>
+  </div>
+
+  <header class="hero" id="top">
+    <div class="wrap">
+      <div class="hero-copy">
+        <p class="eyebrow" id="hero-kosher"></p>
+        <h1 id="hero-headline"></h1>
+        <p class="lede" id="hero-lede"></p>
+        <div class="hero-cta">
+          <a class="cta" href="#menu">להזמנה עכשיו</a>
+          <span class="status" id="status"><i class="dot"></i><span id="status-text"></span></span>
+        </div>
+        <span class="demo-time" id="demo-time" hidden></span>
+      </div>
+      <img class="hero-logo" src="assets/logo.png" alt="">
+    </div>
   </header>
 
-  <div class="closed-banner" id="closed-banner" hidden></div>
+  <div class="closed-banner" id="closed-banner" hidden><div class="wrap" id="closed-text"></div></div>
 
-  <nav class="tabs" id="tabs" aria-label="קטגוריות התפריט"></nav>
+  <nav class="tabs" id="tabs" aria-label="קטגוריות"><div class="wrap" id="tabs-inner"></div></nav>
 
-  <main id="menu" class="menu"></main>
+  <main class="wrap" id="menu"></main>
+
+  <section class="info wrap" id="delivery">
+    <h2>משלוחים</h2>
+    <p class="lead">משלוחים ליישובי בנימין ולבסיסים הסמוכים. מינימום הזמנה ודמי משלוח לפי יישוב.</p>
+    <ul class="towns" id="towns"></ul>
+    <p class="pickup-note" id="pickup-note"></p>
+  </section>
+
+  <section class="info wrap" id="hours">
+    <h2>שעות פתיחה</h2>
+    <ul class="hours" id="hours-list"></ul>
+  </section>
 
   <footer class="footer">
-    <p class="footer-title" id="footer-name"></p>
-    <p id="footer-address"></p>
-    <p id="footer-hours"></p>
-    <p id="footer-phone"></p>
-    <p class="demo-line"><span class="demo-badge">דמו</span> אתר הדגמה בלבד – אינו אתר החנות</p>
+    <div class="wrap">
+      <img src="assets/logo.png" alt="">
+      <p class="name" id="footer-name"></p>
+      <p id="footer-address"></p>
+      <p id="footer-phone"></p>
+      <p class="demo-line"><span class="demo-badge">דמו</span>אתר הדגמה בלבד – אינו אתר ההזמנות של החנות</p>
+    </div>
   </footer>
 
   <button class="cart-bar" id="cart-bar" type="button" hidden>
-    <span class="cart-count" id="cart-count">0</span>
-    <span class="cart-label">לסל ולהזמנה</span>
-    <span class="cart-total" id="cart-total">0 ₪</span>
+    <span class="count" id="cart-count">0</span>
+    <span>לסל ולהזמנה</span>
+    <span class="total" id="cart-total"></span>
   </button>
 
   <div class="backdrop" id="backdrop" hidden></div>
-
-  <section class="sheet" id="sheet-item" role="dialog" aria-modal="true" aria-labelledby="item-title" hidden>
-    <div class="sheet-handle" aria-hidden="true"></div>
+  <section class="sheet" id="sheet-item" role="dialog" aria-modal="true" hidden>
+    <div class="sheet-handle"></div>
     <div class="sheet-body" id="item-body"></div>
   </section>
-
-  <section class="sheet sheet-tall" id="sheet-cart" role="dialog" aria-modal="true" aria-labelledby="cart-title" hidden>
-    <div class="sheet-handle" aria-hidden="true"></div>
+  <section class="sheet" id="sheet-cart" role="dialog" aria-modal="true" hidden>
+    <div class="sheet-handle"></div>
     <div class="sheet-body" id="cart-body"></div>
   </section>
-
   <div class="toast" id="toast" role="status" hidden></div>
 
   <script src="config.js"></script>

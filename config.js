@@ -238,7 +238,7 @@ const CONFIG = {
   },
 
   payment: [
-    { id: "cash", label: "מזומן במשלוח" },
-    { id: "bit", label: "ביט במשלוח" },
+    { id: "cash", label: "מזומן" },
+    { id: "bit", label: "ביט" },
   ],
 };
