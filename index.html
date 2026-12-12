@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>פיצה בצומת – הזמנה אונליין (דמו)</title>
+  <meta name="description" content="אתר הדגמה להזמנות אונליין – פיצה בצומת">
+  <meta name="theme-color" content="#F26B1D">
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <header class="hero" id="hero">
+    <div class="hero-top">
+      <div class="logo-slot" aria-hidden="true"><span>🍕</span></div>
+      <div class="hero-text">
+        <h1 id="shop-name"></h1>
+        <p class="hero-address" id="shop-address"></p>
+        <p class="kosher" id="shop-kosher"></p>
+      </div>
+    </div>
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+  </header>
+
+  <div class="closed-banner" id="closed-banner" hidden></div>
+
+  <nav class="tabs" id="tabs" aria-label="קטגוריות התפריט"></nav>
+
+  <main id="menu" class="menu"></main>
+
+  <footer class="footer">
+    <p class="footer-title" id="footer-name"></p>
+    <p id="footer-address"></p>
+    <p id="footer-hours"></p>
+    <p id="footer-phone"></p>
+    <p class="demo-line"><span class="demo-badge">דמו</span> אתר הדגמה בלבד – אינו אתר החנות</p>
+  </footer>
+
+  <button class="cart-bar" id="cart-bar" type="button" hidden>
+    <span class="cart-count" id="cart-count">0</span>
+    <span class="cart-label">לסל ולהזמנה</span>
+    <span class="cart-total" id="cart-total">0 ₪</span>
+  </button>
+
+  <div class="backdrop" id="backdrop" hidden></div>
+
+  <section class="sheet" id="sheet-item" role="dialog" aria-modal="true" aria-labelledby="item-title" hidden>
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-body" id="item-body"></div>
+  </section>
+
+  <section class="sheet sheet-tall" id="sheet-cart" role="dialog" aria-modal="true" aria-labelledby="cart-title" hidden>
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-body" id="cart-body"></div>
+  </section>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
