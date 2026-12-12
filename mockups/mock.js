@@ -9,11 +9,23 @@
   function priceLabel(cat, it) {
     if (it.price != null) return `${it.price} ${S}`;
     if (it.single != null) return `${it.single} ${S}`;
+    if (window.MOCK && window.MOCK.priceWords) return `<span class="p-pers">${cat.sizeLabels.personal} ${it.personal}</span><span class="p-sep"> · </span><span class="p-fam">${cat.sizeLabels.family} ${it.family} ${S}</span>`;
     return `<span class="p-pers">${it.personal}</span><span class="p-sep">/</span><span class="p-fam">${it.family} ${S}</span>`;
   }
 
   function render() {
     document.body.innerHTML = `
+      ${window.MOCK && window.MOCK.hero ? `
+      <div class="topbar"><span class="brand"><img src="../assets/logo.png" alt="">${CONFIG.shop.name}</span><span class="topnav"><a>תפריט</a><a>משלוחים</a><a>שעות</a></span><button class="topcart">סל</button></div>
+      <header class="hero hero-editorial">
+        <div class="hero-copy">
+          <p class="eyebrow">${CONFIG.shop.kosher}</p>
+          <h1>${window.MOCK.hero.headline}</h1>
+          <p class="lede">${window.MOCK.hero.sub}</p>
+          <div class="hero-cta"><button class="cta">להזמנה עכשיו</button><span class="status open"><i class="dot"></i>פתוח · עד 23:30</span></div>
+        </div>
+        <img class="hero-logo" src="../assets/logo.png" alt="פיצה בצומת">
+      </header>` : `
       <header class="hero">
         <div class="hero-inner">
           <div class="logo-slot"><span>🍕</span></div>
@@ -24,7 +36,7 @@
           </div>
           <div class="status open"><i class="dot"></i>פתוח עכשיו · עד 23:30</div>
         </div>
-      </header>
+      </header>`}
 
       <ol class="steps">
         <li class="active"><b>1</b><span>בוחרים</span></li>
@@ -65,7 +77,7 @@
       <h2 class="cat-title"><span>${cat.icon}</span>${cat.title}</h2>
       ${cat.items.map(it => `
         <button class="tile" data-item="${it.id}">
-          <div class="tile-art"><span>${cat.icon}</span></div>
+          <div class="tile-art"><span>${cat.icon}</span><div class="plate-inner"></div></div>
           <div class="tile-body">
             <div class="tile-name">${it.name}</div>
             ${it.desc ? `<div class="tile-desc">${it.desc}</div>` : ''}
@@ -86,7 +98,7 @@
     let html = `
       <div class="sheet-handle"></div>
       <div class="sheet-body">
-        <div class="sheet-art"><span>${cat.icon}</span></div>
+        <div class="sheet-art"><span>${cat.icon}</span><div class="plate-inner"></div></div>
         <div class="sheet-head"><div><h2>${it.name}</h2><p class="desc">${it.desc || ''}</p></div><button class="close" data-close>✕</button></div>
     `;
     if (hasSize) {

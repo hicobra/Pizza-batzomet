@@ -1,0 +1,44 @@
+:root { --font: "Heebo", system-ui, sans-serif; --serif: "Frank Ruhl Libre", "David Libre", serif; --bg: #FFFFFF; --ink: #141414; --muted: #6E6E6E; --rule: #DADADA; --accent: #E8630A; --warn: #8A5A00; --sheet-bg: #fff; }
+body { border-top: 6px solid var(--accent); }
+.hero { padding: 22px 20px 12px; }
+.hero-inner { grid-template-columns: 1fr; text-align: center; gap: 4px; }
+.logo-slot { display: none; }
+.hero h1 { font-family: var(--serif); font-weight: 900; font-size: 2.3rem; letter-spacing: -.01em; line-height: 1.1; }
+.addr { color: var(--muted); font-size: .9rem; margin-top: 2px; }
+.kosher { display: inline-block; margin-top: 6px; font-size: .78rem; letter-spacing: .08em; color: var(--ink); border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); padding: 3px 0; }
+.hero .status { justify-content: center; margin-top: 12px; font-weight: 500; font-size: .88rem; color: var(--muted); }
+.status .dot { box-shadow: none; width: 8px; height: 8px; }
+.steps { padding: 0 20px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.steps li { color: #B0B0B0; padding: 8px 0; gap: 8px; font-weight: 500; font-size: .78rem; }
+.steps li b { background: none; width: auto; height: auto; font-family: var(--serif); font-size: .9rem; }
+.steps li.active { color: var(--ink); } .steps li.active b { color: var(--accent); }
+.steps li + li { border-inline-start: 1px solid var(--rule); }
+.cats { padding: 0 12px; position: sticky; top: 0; background: #fff; z-index: 10; border-bottom: 1px solid var(--ink); gap: 0; }
+.cat { padding: 12px 12px 10px; color: var(--muted); font-weight: 500; border-bottom: 3px solid transparent; margin-bottom: -1px; font-size: .95rem; }
+.cat .ic { display: none; } .cat.active { color: var(--ink); border-color: var(--ink); font-weight: 700; }
+.items { padding: 8px 20px 20px; } .items.grid { grid-template-columns: 1fr; gap: 0; }
+.cat-title { font-family: var(--serif); font-weight: 900; font-size: 1.6rem; margin: 18px 0 4px; } .cat-title span { display: none; }
+.tile { flex-direction: row; align-items: flex-start; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--rule); border-radius: 0; }
+.tile-art { display: none; } .tile-body { padding: 0; }
+.tile-name { font-family: var(--serif); font-size: 1.2rem; font-weight: 700; }
+.tile-desc { color: var(--muted); -webkit-line-clamp: 3; }
+.tile-foot { padding-top: 6px; }
+.tile-price { font-family: var(--serif); font-weight: 700; font-size: 1rem; } .p-pers { color: var(--ink); } .p-sep { color: var(--muted); }
+.tile-add { width: 40px; height: 40px; border-radius: 0; border: 1.5px solid var(--ink); color: var(--ink); font-size: 1.3rem; }
+.items.compact .tile { padding: 12px 0; }
+.footer { color: var(--muted); border-top: 1px solid var(--ink); margin: 20px 20px 0; padding: 14px 0 60px; }
+.demo-badge { background: var(--ink); color: #fff; border-radius: 0; }
+.cart-bar { bottom: 0; left: 0; right: 0; max-width: none; border-radius: 0; background: var(--ink); color: #fff; min-height: 64px; padding: 12px 20px; font-family: var(--serif); font-size: 1.15rem; }
+.cart-count { background: var(--accent); color: #fff; border-radius: 0; }
+.sheet { background: #fff; border-radius: 0; border-top: 3px solid var(--ink); } .sheet-handle { display: none; }
+.sheet-body { padding: 18px 20px 16px; }
+.sheet-art { display: none; }
+.sheet-head h2 { font-family: var(--serif); font-size: 1.7rem; } .close { border: 1.5px solid var(--ink); border-radius: 0; }
+.grp-t { font-family: var(--serif); font-size: 1.05rem; border-bottom: 1px solid var(--rule); padding-bottom: 4px; }
+.segopt span { border: 1.5px solid var(--ink); border-radius: 0; font-family: var(--serif); } .segopt input:checked + span { background: var(--ink); color: #fff; }
+.chip span { border: 1px solid var(--ink); border-radius: 0; font-weight: 500; } .chip input:checked + span { background: var(--ink); color: #fff; }
+.opt { border: 1px solid var(--rule); border-radius: 0; } .opt:has(input:checked) { border-color: var(--ink); } .opt input { accent-color: var(--ink); }
+.note { border: 1px solid var(--rule); border-radius: 0; }
+.qty { border: 1.5px solid var(--ink); border-radius: 0; padding: 0; } .qty button { border-radius: 0; color: var(--ink); } .qty button:first-child { border-inline-end: 1px solid var(--ink); } .qty button:last-child { border-inline-start: 1px solid var(--ink); }
+.btn { background: var(--ink); color: #fff; border-radius: 0; font-family: var(--serif); font-size: 1.1rem; }
+.toast { background: var(--ink); color: #fff; border-radius: 0; }
