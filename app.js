@@ -13,6 +13,7 @@
   const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* storage unavailable */ } } };
   if (PARAMS.get('wa')) ls.set('pizza-demo-wa', PARAMS.get('wa').replace(/\D/g, ''));
   const WA = ls.get('pizza-demo-wa') || WHATSAPP_NUMBER;
+  const VIA_WA = ((CONFIG.ordering || {}).via || 'site') === 'whatsapp';
 
   /* ---------------- אייקונים מינימליים (קו אחד) ---------------- */
   const svg = inner => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
@@ -339,9 +340,11 @@
       <div class="sec-t">תשלום</div>
       <div class="pay" id="pay"></div>
       <div class="totals" id="totals"></div>
-      <div class="sheet-actions"><a class="btn wa" id="send" target="_blank" rel="noopener">${WA_ICON}<span>שליחת ההזמנה בוואטסאפ</span></a></div>
+      ${VIA_WA
+        ? `<div class="sheet-actions"><a class="btn wa" id="send" target="_blank" rel="noopener">${WA_ICON}<span>שליחת ההזמנה בוואטסאפ</span></a></div>`
+        : `<div class="sheet-actions"><button class="btn" id="send" type="button"><span>שליחת ההזמנה</span><span class="btn-total" id="send-total"></span></button></div>`}
       <p class="msg" id="send-msg"></p>
-      <p class="hint" style="text-align:center;color:var(--muted);font-size:.78rem;margin-top:4px">ההזמנה נשלחת כהודעת וואטסאפ מוכנה. ${esc(sh.name)} מאשרים בחזרה בהודעה.</p>`;
+      <p class="hint" style="text-align:center;color:var(--muted);font-size:.78rem;margin-top:4px">${VIA_WA ? `ההזמנה נשלחת כהודעת וואטסאפ מוכנה. ${esc(sh.name)} מאשרים בחזרה בהודעה.` : `ההזמנה מגיעה ישירות למסך ההזמנות של ${esc(sh.name)}. התשלום ${state.mode === 'pickup' ? 'באיסוף' : 'לשליח'}.`}</p>`;
     renderCartLines(); renderDeal(); renderDeliveryUI(); renderPay(); renderTotals();
     showSheet('#sheet-cart');
   }
@@ -405,9 +408,10 @@
       : d.town ? `<div><span>משלוח ל${esc(d.town.town)}</span><span class="${d.free ? 'free' : ''}">${d.free ? 'חינם' : money(d.fee)}</span></div>` : `<div><span>משלוח</span><span>—</span></div>`;
     const total = sub + (d.ok || d.town ? d.fee : 0);
     $('#totals').innerHTML = `<div><span>סכום ביניים</span><span>${money(sub)}</span></div>${feeLine}<div class="grand"><span>סה״כ לתשלום</span><span>${money(total)}</span></div>`;
-    const send = $('#send'), msg = $('#send-msg');
-    if (v.ok) { send.setAttribute('aria-disabled', 'false'); send.href = waLink(sub, d, total); msg.textContent = ''; msg.className = 'msg ok'; }
-    else { send.setAttribute('aria-disabled', 'true'); send.removeAttribute('href'); msg.textContent = v.reason; msg.className = 'msg'; }
+    const send = $('#send'), msg = $('#send-msg'), st = $('#send-total');
+    if (st) st.textContent = `· ${money(total)}`;
+    if (v.ok) { send.setAttribute('aria-disabled', 'false'); if (VIA_WA) send.href = waLink(sub, d, total); msg.textContent = ''; msg.className = 'msg ok'; }
+    else { send.setAttribute('aria-disabled', 'true'); if (VIA_WA) send.removeAttribute('href'); msg.textContent = v.reason; msg.className = 'msg'; }
   }
   function waLink(sub, d, total, no) {
     const sh = CONFIG.shop;
@@ -444,8 +448,27 @@
     });
   }
   function finishOrder(o) {
-    if (o) { state.cart = []; state.notes = ''; save(); hideSheets(); renderCartBar(); refreshAddBadges(); toast(`הזמנה מס׳ ${o.no} נשלחה · פתחנו וואטסאפ`, true); }
-    else toast('ההזמנה נפתחה בוואטסאפ');
+    if (o) { state.cart = []; state.notes = ''; save(); if (VIA_WA) hideSheets(); renderCartBar(); refreshAddBadges(); toast(VIA_WA ? `הזמנה מס׳ ${o.no} נשלחה · פתחנו וואטסאפ` : `הזמנה מס׳ ${o.no} התקבלה`, true); }
+    else if (VIA_WA) toast('ההזמנה נפתחה בוואטסאפ');
+  }
+  // מסך אישור בתוך גיליון הסל (כשההזמנה נשלחת דרך האתר)
+  function showConfirmation(o) {
+    const sh = CONFIG.shop, K = CONFIG.kitchen || {};
+    const eta = o.type === 'pickup' ? (K.etaPickup || 25) : (K.etaDelivery || 40);
+    const CHECK = svg('<circle cx="12" cy="12" r="9.5"/><path d="M7.5 12.5l3 3 6-6.5"/>');
+    $('#cart-body').innerHTML = `<button class="close" data-close aria-label="סגירה">✕</button>
+      <div class="confirm">
+        <div class="confirm-icon">${CHECK}</div>
+        <h2 class="cart-title">ההזמנה התקבלה!</h2>
+        <p class="confirm-no">הזמנה מס׳ <b>${o.no}</b></p>
+        <p class="confirm-eta">${o.type === 'pickup' ? `מוכנה לאיסוף בעוד כ-<b>${eta} דק׳</b> ב${esc(sh.address)}` : `השליח בדרך ל${esc(o.town)} בעוד כ-<b>${eta} דק׳</b>`}</p>
+        <div class="confirm-lines">${o.lines.map(l => `<div><span>${l.qty}× ${esc(l.name)}${l.sizeLabel ? ` (${esc(l.sizeLabel)})` : ''}</span><span>${money(l.unit * l.qty)}</span></div>`).join('')}
+          ${o.type === 'delivery' ? `<div><span>משלוח</span><span>${o.fee ? money(o.fee) : 'חינם'}</span></div>` : ''}
+          <div class="grand"><span>לתשלום ${o.type === 'pickup' ? 'באיסוף' : 'לשליח'} (${esc(o.paymentLabel)})</span><span>${money(o.total)}</span></div></div>
+        <p class="hint">אם משהו לא ברור נתקשר אליך ל-${esc(o.phone)}. שאלות? ${esc(sh.phone)}</p>
+        <div class="sheet-actions"><button class="btn" id="conf-close" type="button">סגירה</button></div>
+      </div>`;
+    $('#sheet-cart').scrollTop = 0;
   }
   function renderCartBar() {
     const n = count(), bar = $('#cart-bar');
@@ -477,7 +500,13 @@
     if (t.closest('#deal-add')) { addDeal(); return; }
     const mode = t.closest('[data-mode]'); if (mode) { state.mode = mode.dataset.mode; save(); renderDeliveryUI(); renderPay(); renderTotals(); return; }
     const send = t.closest('#send'); if (send && send.getAttribute('aria-disabled') === 'true') { e.preventDefault(); return; }
-    if (send) { const o = placeOrder(); if (o) send.href = waLink(subtotal(), calcDelivery(subtotal()), o.total, o.no); setTimeout(() => finishOrder(o), 300); }
+    if (send) {
+      const o = placeOrder();
+      if (VIA_WA) { if (o) send.href = waLink(subtotal(), calcDelivery(subtotal()), o.total, o.no); setTimeout(() => finishOrder(o), 300); }
+      else { e.preventDefault(); if (o) { finishOrder(o); showConfirmation(o); } else renderTotals(); }
+      return;
+    }
+    if (t.closest('#conf-close')) { hideSheets(); return; }
   });
   document.addEventListener('change', e => {
     const t = e.target;

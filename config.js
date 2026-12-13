@@ -243,6 +243,10 @@ const CONFIG = {
     { id: "bit", label: "ביט" },
   ],
 
+  // איך נשלחת הזמנה: "site" – נשמרת באתר ומופיעה במסך העובדים (ברירת מחדל);
+  // "whatsapp" – בנוסף נפתחת הודעת וואטסאפ מוכנה למספר WHATSAPP_NUMBER.
+  ordering: { via: "site" },
+
   // מסך עובדים (kitchen.html)
   kitchen: {
     pin: "1234",                 // קוד כניסה למסך (דמו)
