@@ -29,7 +29,7 @@
   };
   CONFIG.menu.forEach(c => { if (c.iconAs && ICONS[c.iconAs]) ICONS[c.id] = ICONS[c.iconAs]; }); // קטגוריה בלי אייקון משלה
   // תמונת מנה לפי מוסכמה: assets/img/<קטגוריה>-<פריט>.jpg (או item.img ב-config). אם הקובץ חסר, מוצג אייקון.
-  const imgSrc = (cat, it) => it.img === false ? null : (it.img || `assets/img/${cat.id}-${it.id}.jpg`);
+  const imgSrc = (cat, it) => it.img === false || (cat.layout === 'list' && !it.img) ? null : (it.img || `assets/img/${cat.id}-${it.id}.jpg`);
   const photo = (cat, it, cls) => { const src = imgSrc(cat, it); return src ? `<img src="${esc(src)}" alt="" loading="lazy" onload="this.parentElement.classList.add('has-img')" onerror="this.remove()">` : ''; };
   const WA_ICON = svg('<path d="M20.5 11.7a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.4-4.2a8.5 8.5 0 1 1 15.6-4.6Z"/><path d="M9.2 8.6c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.7 1.7c.1.2 0 .4-.1.6l-.5.6c.6 1.1 1.5 2 2.7 2.6l.6-.6c.2-.2.4-.2.6-.1l1.6.8c.3.1.4.3.4.5-.1 1-1 1.7-2 1.7-3 0-6.2-3.2-6.2-6.2 0-.6.2-1.2.4-1.5Z"/>');
 
@@ -300,7 +300,7 @@
     const hasSizes = it.personal != null && it.family != null;
     const L = cat.sizeLabels || {};
     let html = `<button class="close" data-close aria-label="סגירה">✕</button>
-      <div class="item-hero">${ICONS[catId] || ICONS.pizzas}${photo(cat, it)}</div>
+      ${imgSrc(cat, it) ? `<div class="item-hero">${ICONS[catId] || ICONS.pizzas}${photo(cat, it)}</div>` : '<div class="item-nohero"></div>'}
       <h2 class="item-title">${esc(it.name)}</h2>
       ${it.desc ? `<p class="item-desc">${esc(it.desc)}</p>` : ''}
       ${it.note ? `<p class="item-note">${esc(it.note)}</p>` : ''}`;
