@@ -46,6 +46,7 @@
 | `drinks-can-fanta.jpg` | [Fanta-Orange-Can-330ml 84177 (7116950883).jpg](https://commons.wikimedia.org/wiki/File:Fanta-Orange-Can-330ml_84177_%287116950883%29.jpg) |
 | `drinks-can-sprite.jpg` | [20220912 스프라이트 캔.jpg](https://commons.wikimedia.org/wiki/File:20220912_%EC%8A%A4%ED%94%84%EB%9D%BC%EC%9D%B4%ED%8A%B8_%EC%BA%94.jpg) |
 | `drinks-can-blu.jpg` | [Blu energy drink.jpg](https://commons.wikimedia.org/wiki/File:Blu_energy_drink.jpg) |
+| `drinks-can-xl.jpg` | [TiiXX-Energy-Dose 250ml.jpg](https://commons.wikimedia.org/wiki/File:TiiXX-Energy-Dose_250ml.jpg) (פחית אנרגיה גנרית, לא XL) |
 | `drinks-soda.jpg` | [Sparkling Water (4675945072).jpg](https://commons.wikimedia.org/wiki/File:Sparkling_Water_%284675945072%29.jpg) |
 
-ללא תמונה (אייקון): `drinks-can-xl`, `drinks-tropit`.
+ללא תמונה (אייקון): `drinks-tropit`.
