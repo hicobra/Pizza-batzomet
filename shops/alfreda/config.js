@@ -63,7 +63,6 @@ const CONFIG = {
     },
     {
       id: "calzone",
-      layout: "list", // בלי תמונות בינתיים – להחלפה כשיהיו צילומים של החנות
       title: "קלצונה",
       iconAs: "pizzas",
       type: "simple",
@@ -114,7 +113,6 @@ const CONFIG = {
     },
     {
       id: "sandwiches",
-      layout: "list", // בלי תמונות בינתיים – להחלפה כשיהיו צילומים של החנות
       title: "כריכים",
       iconAs: "breads",
       type: "pasta", // פריט עם "סוג" לבחירה: כאן סוג הלחם
@@ -151,7 +149,6 @@ const CONFIG = {
     },
     {
       id: "pastries",
-      layout: "list", // בלי תמונות בינתיים – להחלפה כשיהיו צילומים של החנות
       title: "מאפים",
       iconAs: "breads",
       type: "simple",
@@ -162,7 +159,7 @@ const CONFIG = {
         { id: "zivapizza", name: "זיווה פיצה", desc: "רוטב פיצה, צהובה וזיתים", price: 30 },
         { id: "malawach", name: "מלוואח", desc: "בליווי רסק עגבניות, מלפפון חמוץ, ביצה קשה וחריף", price: 30 },
         { id: "malawachpizza", name: "מלוואח פיצה", desc: "רוטב פיצה וצהובה", price: 30 },
-        { id: "garlicroll", name: "גליל שום", personal: 30, family: 45 },
+        { id: "garlicroll", name: "גליל שום", personal: 30, family: 45, img: P + "breads-garlic.jpg" },
         { id: "pizzaroll", name: "גליל פיצה", personal: 30, family: 45 },
         { id: "creamroll", name: "גליל שמנת", personal: 30, family: 45 },
         { id: "opentoast", name: "טוסט פתוח", personal: 40, family: 45 },
@@ -171,7 +168,6 @@ const CONFIG = {
     },
     {
       id: "desserts",
-      layout: "list", // בלי תמונות בינתיים – להחלפה כשיהיו צילומים של החנות
       title: "קינוחים",
       type: "simple",
       sizeLabels: { personal: "אישי", family: "משפחתי" },
