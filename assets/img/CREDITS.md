@@ -30,3 +30,22 @@
 | `pasta-salmon.jpg` | Salmon pasta | Ben Sutherland | BY 2.0 | [flickr](https://www.flickr.com/photos/60179301@N00/4304296430) |
 | `desserts-chocpizza.jpg` | Só porque estou com fome... | Renata Diem | BY-ND 2.0 | [flickr](https://www.flickr.com/photos/33433959@N00/37215674) |
 | `desserts-malabi.jpg` | Goat cheese panna cotta | grongar | BY 2.0 | [flickr](https://www.flickr.com/photos/70757891@N00/8560375782) |
+
+## שתייה
+
+תמונות מוצר מתוך ויקישיתוף (Wikimedia Commons), לדמו בלבד. הרישיון המדויק של כל קובץ מופיע בדף הקובץ המקושר (CC / נחלת הכלל). להחלפה בתמונות של החנות.
+
+| קובץ | קובץ מקור בוויקישיתוף |
+|---|---|
+| `drinks-cola1l.jpg` | [Coca_Cola_Flasche_-_Original_Taste.jpg](https://commons.wikimedia.org/wiki/File:Coca_Cola_Flasche_-_Original_Taste.jpg) |
+| `drinks-zero1l.jpg` | [Coca Cola Zero 1L Sense Sucre Cara A.jpg](https://commons.wikimedia.org/wiki/File:Coca_Cola_Zero_1L_Sense_Sucre_Cara_A.jpg) |
+| `drinks-fuze.jpg` | [FuzeTea 2019-04-05-1243.jpg](https://commons.wikimedia.org/wiki/File:FuzeTea_2019-04-05-1243.jpg) |
+| `drinks-water.jpg` | [Water_Bottle_(51308317077).jpg](https://commons.wikimedia.org/wiki/File:Water_Bottle_%2851308317077%29.jpg) |
+| `drinks-can-cola.jpg` | [Can of Coca Cola (26899145485).jpg](https://commons.wikimedia.org/wiki/File:Can_of_Coca_Cola_%2826899145485%29.jpg) |
+| `drinks-can-zero.jpg` | [Coca Cola Zero 02.jpg](https://commons.wikimedia.org/wiki/File:Coca_Cola_Zero_02.jpg) |
+| `drinks-can-fanta.jpg` | [Fanta-Orange-Can-330ml 84177 (7116950883).jpg](https://commons.wikimedia.org/wiki/File:Fanta-Orange-Can-330ml_84177_%287116950883%29.jpg) |
+| `drinks-can-sprite.jpg` | [20220912 스프라이트 캔.jpg](https://commons.wikimedia.org/wiki/File:20220912_%EC%8A%A4%ED%94%84%EB%9D%BC%EC%9D%B4%ED%8A%B8_%EC%BA%94.jpg) |
+| `drinks-can-blu.jpg` | [Blu energy drink.jpg](https://commons.wikimedia.org/wiki/File:Blu_energy_drink.jpg) |
+| `drinks-soda.jpg` | [Sparkling Water (4675945072).jpg](https://commons.wikimedia.org/wiki/File:Sparkling_Water_%284675945072%29.jpg) |
+
+ללא תמונה (אייקון): `drinks-can-xl`, `drinks-tropit`.

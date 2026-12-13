@@ -153,7 +153,7 @@
       const sub = c.type === 'pizza' ? 'מחיר אישית / משפחתית. תוספות לפי בחירה.' : c.type === 'pasta' ? 'לבחירה: סוג פסטה ותוספות.' : '';
       const body = c.compact
         ? `<ul class="list">${c.items.map(it => `<li><button class="row" type="button" data-open="${c.id}/${it.id}"><span class="row-name">${esc(it.name)}</span><span class="row-price">${money(it.price)}</span>${addBtn(c.id, it.id)}</button></li>`).join('')}</ul>`
-        : `<div class="grid">${c.items.map(it => `
+        : `<div class="grid${c.small ? ' small' : ''}">${c.items.map(it => `
             <button class="card" type="button" data-open="${c.id}/${it.id}">
               <span class="circle">${ICONS[c.id] || ICONS.pizzas}${photo(c, it)}</span>
               <span class="card-name">${esc(it.name)}</span>
@@ -411,7 +411,7 @@
   document.addEventListener('click', e => {
     const t = e.target;
     const add = t.closest('[data-add]');
-    if (add) { e.preventDefault(); const [c, i] = add.dataset.add.split('/'); if (!status.open) { toast(`סגור כעת · ${status.next}`); return; } if (findCat(c).compact) quickAdd(c, i); else openItem(c, i); return; }
+    if (add) { e.preventDefault(); const [c, i] = add.dataset.add.split('/'); if (!status.open) { toast(`סגור כעת · ${status.next}`); return; } if (findCat(c).compact || findCat(c).small) quickAdd(c, i); else openItem(c, i); return; }
     const op = t.closest('[data-open]');
     if (op) { const [c, i] = op.dataset.open.split('/'); if (findCat(c).compact) { if (!status.open) { toast(`סגור כעת · ${status.next}`); return; } quickAdd(c, i); } else openItem(c, i); return; }
     if (t.closest('[data-close]') || t.id === 'backdrop') { hideSheets(); return; }
