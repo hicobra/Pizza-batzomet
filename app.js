@@ -27,6 +27,7 @@
     drinks: svg('<path d="M9.5 2.5h5v3.5l2 3V20a1.5 1.5 0 0 1-1.5 1.5H9A1.5 1.5 0 0 1 7.5 20V9l2-3Z"/><path d="M7.5 13.5h9"/>'),
     sauces: svg('<path d="M12 3c3.8 4.6 6 7.6 6 10.5a6 6 0 0 1-12 0C6 10.6 8.2 7.6 12 3Z"/>'),
   };
+  CONFIG.menu.forEach(c => { if (c.iconAs && ICONS[c.iconAs]) ICONS[c.id] = ICONS[c.iconAs]; }); // קטגוריה בלי אייקון משלה
   // תמונת מנה לפי מוסכמה: assets/img/<קטגוריה>-<פריט>.jpg (או item.img ב-config). אם הקובץ חסר, מוצג אייקון.
   const imgSrc = (cat, it) => it.img === false ? null : (it.img || `assets/img/${cat.id}-${it.id}.jpg`);
   const photo = (cat, it, cls) => { const src = imgSrc(cat, it); return src ? `<img src="${esc(src)}" alt="" loading="lazy" onload="this.parentElement.classList.add('has-img')" onerror="this.remove()">` : ''; };
@@ -70,31 +71,33 @@
     const p = {}; f.formatToParts(date).forEach(x => p[x.type] = x.value);
     return ((+p.hour) % 24) * 60 + (+p.minute);
   }
-  const MS = CONFIG.hours.motzeiShabbat;
-  const motzashOpenMin = p => minutesInTZ(sunsetUTC(p.y, p.mo, p.d)) + MS.shabbatEndsMinutesAfterSunset + MS.opensMinutesAfterShabbatEnds;
+  const H = CONFIG.hours, MS = H.motzeiShabbat || null;
+  const motzashOpenMin = p => MS ? minutesInTZ(sunsetUTC(p.y, p.mo, p.d)) + MS.shabbatEndsMinutesAfterSunset + MS.opensMinutesAfterShabbatEnds : 0;
+  // לוח הזמנים של יום נתון: { o, c } בדקות מחצות, או null כשסגור. שישי/שבת לפי config: friday / saturday / motzeiShabbat.
+  function daySched(q) {
+    const W = H.weekdays, rng = x => ({ o: toMin(x.open), c: toMin(x.close) });
+    if (W.days.includes(q.weekday)) return rng(W);
+    if (q.weekday === 5 && H.friday && H.friday.open) return rng(H.friday);
+    if (q.weekday === 6 && MS) return { o: motzashOpenMin(q), c: toMin(MS.close), motzash: true };
+    if (q.weekday === 6 && H.saturday && H.saturday.open) return rng(H.saturday);
+    return null;
+  }
 
   function nextOpening(p) {
-    const W = CONFIG.hours.weekdays;
     for (let i = 1; i <= 7; i++) {
-      const q = addDays(p, i);
-      if (q.weekday === 6) return { label: i === 1 ? 'מחר במוצאי שבת' : 'במוצאי שבת', time: hhmm(motzashOpenMin(q)) };
-      if (W.days.includes(q.weekday)) return { label: i === 1 ? 'מחר' : `ביום ${DAY[q.weekday]}`, time: W.open };
+      const q = addDays(p, i), s = daySched(q);
+      if (!s) continue;
+      if (s.motzash) return { label: i === 1 ? 'מחר במוצאי שבת' : 'במוצאי שבת', time: hhmm(s.o) };
+      return { label: i === 1 ? 'מחר' : `ביום ${DAY[q.weekday]}`, time: hhmm(s.o) };
     }
     return { label: '', time: '' };
   }
   function shopStatus(p = nowParts()) {
-    const W = CONFIG.hours.weekdays, t = p.h * 60 + p.mi, wd = p.weekday;
+    const t = p.h * 60 + p.mi, s = daySched(p);
     const closed = (short, n) => ({ open: false, short, next: `נפתח ${n.label} ב-${n.time}`, reopen: n });
-    if (W.days.includes(wd)) {
-      const o = toMin(W.open), c = toMin(W.close);
-      if (t >= o && t < c) return { open: true, short: 'פתוח עכשיו', next: `סוגרים ב-${W.close}` };
-      if (t < o) return closed('סגור כעת', { label: 'היום', time: W.open });
-      return closed('סגור כעת', nextOpening(p));
-    }
-    if (wd === 5) return closed('סגור בשישי ובשבת', nextOpening(p));
-    const om = motzashOpenMin(p), mc = toMin(MS.close);
-    if (t >= om && t < mc) return { open: true, short: 'פתוח עכשיו (מוצ״ש)', next: `סוגרים ב-${MS.close}` };
-    if (t < om) return closed('שבת שלום', { label: 'הערב (חצי שעה אחרי צאת השבת)', time: hhmm(om) });
+    if (!s) return closed(p.weekday === 5 && MS ? 'סגור בשישי ובשבת' : 'סגור היום', nextOpening(p));
+    if (t >= s.o && t < s.c) return { open: true, short: s.motzash ? 'פתוח עכשיו (מוצ״ש)' : 'פתוח עכשיו', next: `סוגרים ב-${hhmm(s.c)}` };
+    if (t < s.o) return closed(s.motzash ? 'שבת שלום' : 'סגור כעת', s.motzash ? { label: 'הערב (חצי שעה אחרי צאת השבת)', time: hhmm(s.o) } : { label: 'היום', time: hhmm(s.o) });
     return closed('סגור כעת', nextOpening(p));
   }
 
@@ -110,12 +113,56 @@
   const findCat = id => cats.find(c => c.id === id);
   const findItem = (catId, itemId) => findCat(catId).items.find(i => i.id === itemId);
 
-  const subtotal = () => state.cart.reduce((a, l) => a + l.unit * l.qty, 0);
+  const linesTotal = () => state.cart.reduce((a, l) => a + l.unit * l.qty, 0);
+  const subtotal = () => linesTotal() - comboCalc().save; // אחרי הנחות מבצע
   const count = () => state.cart.reduce((a, l) => a + l.qty, 0);
+
+
+  /* ---------------- מבצעים אוטומטיים (CONFIG.combos) ---------------- */
+  // כל מבצע: { title, price, slots: [{ cat, size? }] }. ההנחה = מחירי הבסיס של הפריטים שבמבצע פחות מחיר המבצע (תוספות בתשלום רגיל).
+  // בוחרים את השילוב שחוסך הכי הרבה ללקוח.
+  const lineSize = l => { try { return JSON.parse(l.key)[2]; } catch (e) { return null; } };
+  function comboCalc() {
+    const C = CONFIG.combos || [];
+    if (!C.length) return { applied: [], save: 0 };
+    const units = [];
+    state.cart.forEach(l => {
+      if (l.deal) return;
+      const cat = findCat(l.catId), it = cat && cat.items.find(i => i.id === l.itemId); if (!it) return;
+      const size = lineSize(l), base = basePrice(it, size);
+      if (typeof base !== 'number') return;
+      for (let i = 0; i < Math.min(l.qty, 12); i++) units.push({ cat: l.catId, size, base });
+    });
+    units.sort((a, b) => b.base - a.base);
+    const take = (combo, used) => { // לכל משבצת במבצע: הפריט היקר ביותר שעוד פנוי
+      const idx = [];
+      for (const s of combo.slots) {
+        const k = units.findIndex((u, i) => !used[i] && !idx.includes(i) && u.cat === s.cat && (!s.size || u.size === s.size));
+        if (k < 0) return null;
+        idx.push(k);
+      }
+      return idx;
+    };
+    let best = { applied: [], save: 0 }, steps = 0;
+    (function go(used, applied, save) {
+      if (save > best.save) best = { applied, save };
+      if (applied.length >= 8 || ++steps > 4000) return;
+      C.forEach(combo => {
+        const idx = take(combo, used); if (!idx) return;
+        const s = idx.reduce((a, i) => a + units[i].base, 0) - combo.price; if (s <= 0) return;
+        const u2 = used.slice(); idx.forEach(i => { u2[i] = true; });
+        go(u2, applied.concat({ title: combo.title, price: combo.price, save: s }), save + s);
+      });
+    })([], [], 0);
+    // מאחדים מבצעים זהים לשורה אחת
+    const rows = [];
+    best.applied.forEach(a => { const r = rows.find(x => x.title === a.title); if (r) { r.n += 1; r.save += a.save; } else rows.push({ title: a.title, n: 1, save: a.save }); });
+    return { applied: rows.map(r => ({ label: `${r.title}${r.n > 1 ? ` ×${r.n}` : ''}`, amount: r.save })), save: best.save };
+  }
 
   function basePrice(it, size) { if (it.price != null) return it.price; if (it.single != null) return it.single; return it[size]; }
   function priceLabel(cat, it) {
-    if (it.price != null) return money(it.price);
+    if (it.price != null) return (cat.priceFrom ? 'מ-' : '') + money(it.price);
     if (it.single != null) return money(it.single);
     const L = cat.sizeLabels;
     return `<span class="l"><span class="sz">${L.personal}</span> ${it.personal} ${S}</span><span class="l"><span class="sz">${L.family}</span> ${it.family} ${S}</span>`;
@@ -125,8 +172,10 @@
   function renderStatic() {
     const sh = CONFIG.shop;
     $('#brand-name').textContent = sh.name;
-    $('#hero-kosher').textContent = sh.kosher;
-    $('#hero-headline').innerHTML = 'פיצה חמה מהצומת, <em>עד הדלת</em>';
+    const eb = $('#hero-kosher'); eb.textContent = sh.eyebrow || sh.kosher || ''; eb.hidden = !eb.textContent;
+    $('#hero-headline').innerHTML = sh.headline || 'פיצה חמה, <em>עד הדלת</em>'; // HTML מתוך config.js בלבד
+    if (sh.deliveryLead) $('#delivery-lead').textContent = sh.deliveryLead;
+    const banner = (CONFIG.demo || {}).banner; if (banner) { const b = $('#demo-banner'); b.textContent = banner; b.hidden = false; }
     $('#hero-lede').textContent = sh.tagline;
     $('#footer-name').textContent = sh.name;
     $('#footer-address').textContent = sh.address;
@@ -134,7 +183,7 @@
     $('#pickup-note').textContent = `${CONFIG.pickup.label}: ${CONFIG.pickup.note}`;
     $('#towns').innerHTML = CONFIG.deliveryAreas.map(t => `<li><span>${esc(t.town)}</span><span>מינ׳ ${t.min} · ${t.fee} ${S}${t.freeOver ? ` · <b class="free">חינם מעל ${t.freeOver}</b>` : ''}</span></li>`).join('');
     const H = CONFIG.hours;
-    $('#hours-list').innerHTML = `<li><span>ראשון–חמישי</span><span>${H.weekdays.open}–${H.weekdays.close}</span></li><li><span>שישי</span><span class="closed-day">סגור</span></li><li><span>מוצאי שבת</span><span>מחצי שעה אחרי צאת השבת עד ${MS.close}</span></li>`;
+    $('#hours-list').innerHTML = H.rows ? H.rows.map(r => `<li><span>${esc(r.label)}</span><span${r.muted ? ' class="closed-day"' : ''}>${esc(r.value)}</span></li>`).join('') : `<li><span>ראשון–חמישי</span><span>${H.weekdays.open}–${H.weekdays.close}</span></li><li><span>שישי</span><span class="closed-day">סגור</span></li><li><span>מוצאי שבת</span><span>מחצי שעה אחרי צאת השבת עד ${MS.close}</span></li>`;
     const p = nowParts();
     if (p.override) { const el = $('#demo-time'); el.hidden = false; el.textContent = `זמן דמו: יום ${DAY[p.weekday]} ${hhmm(p.h * 60 + p.mi)}`; }
   }
@@ -172,10 +221,14 @@
 
   function renderMenu() {
     $('#tabs-inner').innerHTML = cats.map(c => `<a class="tab" href="#cat-${c.id}" data-tab="${c.id}">${esc(c.title)}</a>`).join('');
-    $('#menu').innerHTML = cats.map(c => {
-      const sub = c.type === 'pizza' ? 'מחיר אישית / משפחתית. תוספות לפי בחירה.' : c.type === 'pasta' ? 'לבחירה: סוג פסטה ותוספות.' : '';
+    const combos = CONFIG.combos || [];
+    const combosHtml = combos.length ? `<section class="combos" id="combos"><h2>מבצעים</h2><div class="combo-grid">${combos.map(c => `<div class="combo"><span class="combo-t">${esc(c.title)}</span><span class="combo-p">${money(c.price)}</span>${c.desc ? `<span class="combo-d">${esc(c.desc)}</span>` : ''}</div>`).join('')}</div><p class="combo-note">מוסיפים לסל כרגיל – ההנחה מחושבת אוטומטית.</p></section>` : '';
+    $('#menu').innerHTML = combosHtml + cats.map(c => {
+      const sub = c.sub != null ? esc(c.sub) : c.type === 'pizza' ? 'מחיר אישית / משפחתית. תוספות לפי בחירה.' : c.type === 'pasta' ? 'לבחירה: סוג פסטה ותוספות.' : '';
       const body = c.compact
         ? `<ul class="list${c.thumbs ? ' thumbs' : ''}">${c.items.map(it => `<li><button class="row${it.soldOut ? ' soldout' : ''}" type="button" data-open="${c.id}/${it.id}">${c.thumbs ? `<span class="thumb">${ICONS[c.id] || ICONS.pizzas}${photo(c, it)}</span>` : ''}<span class="row-name">${esc(it.name)}</span><span class="row-price">${money(it.price)}</span>${addBtn(c.id, it.id)}</button></li>`).join('')}</ul>`
+        : c.layout === 'list' // שורות טקסט (בלי תמונות), לחיצה פותחת את גיליון הפריט
+        ? `<ul class="list rich">${c.items.map(it => `<li><button class="row${it.soldOut ? ' soldout' : ''}" type="button" data-open="${c.id}/${it.id}"><span class="row-main"><span class="row-name">${esc(it.name)}</span>${it.desc ? `<span class="row-desc">${esc(it.desc)}</span>` : ''}</span><span class="row-price">${priceLabel(c, it)}</span>${addBtn(c.id, it.id)}</button></li>`).join('')}</ul>`
         : `<div class="grid">${c.items.map(it => `
             <button class="card${it.soldOut ? ' soldout' : ''}" type="button" data-open="${c.id}/${it.id}">
               <span class="circle">${ICONS[c.id] || ICONS.pizzas}${photo(c, it)}</span>
@@ -262,7 +315,7 @@
     const chip = (label, pp, pf, showPrice = true) =>
       `<label class="chip"><input type="checkbox" data-pp="${pp}" data-pf="${pf}" data-label="${esc(label)}"><span>${esc(label)}${showPrice && (pp || pf) ? `<em>+${pp}</em>` : ''}</span></label>`;
     if (cat.type === 'pizza') {
-      cat.toppingTiers.forEach(t => {
+      (cat.toppingTiers || []).forEach(t => {
         html += `<div class="grp"><div class="grp-t">${esc(t.title)}<small>${hasSizes ? `${L.personal} +${t.personal} ₪ · ${L.family} +${t.family} ₪` : `+${t.personal} ₪ לתוספת`}</small></div><div class="chips">${t.options.map(o => chip(o, t.personal, t.family, false)).join('')}</div></div>`;
       });
     }
@@ -273,8 +326,8 @@
         ${a.options.map(o => `<label class="opt"><input type="radio" name="cheese" data-pp="${a.personal}" data-pf="${a.family}" data-label="${esc(o)}"><span>${esc(o)}</span><b>+${hasSizes ? `${a.personal} / ${a.family}` : a.personal} ${S}</b></label>`).join('')}</div></div>`;
     }
     if (cat.type === 'pasta') {
-      html += `<div class="grp"><div class="grp-t">סוג פסטה</div><div class="opts">${cat.pastaTypes.map((p, i) => `<label class="opt"><input type="radio" name="ptype" data-pp="${p.extra}" data-pf="${p.extra}" data-label="${esc(p.name)}" ${i === 0 ? 'checked' : ''}><span>${esc(p.name)}</span><b>${p.extra ? `+${money(p.extra)}` : 'כלול'}</b></label>`).join('')}</div></div>`;
-      html += `<div class="grp"><div class="grp-t">תוספות</div><div class="chips">${cat.addons.map(a => chip(a.name, a.price, a.price)).join('')}</div></div>`;
+      if ((cat.pastaTypes || []).length) html += `<div class="grp"><div class="grp-t">${esc(cat.typeLabel || 'סוג פסטה')}</div><div class="opts">${cat.pastaTypes.map((p, i) => `<label class="opt"><input type="radio" name="ptype" data-pp="${p.extra}" data-pf="${p.extra}" data-label="${esc(p.name)}" ${i === 0 ? 'checked' : ''}><span>${esc(p.name)}</span><b>${p.extra ? `+${money(p.extra)}` : 'כלול'}</b></label>`).join('')}</div></div>`;
+      if ((cat.addons || []).length) html += `<div class="grp"><div class="grp-t">תוספות</div><div class="chips">${cat.addons.map(a => chip(a.name, a.price, a.price)).join('')}</div></div>`;
     }
     html += `<div class="field"><label for="item-note">הערות למטבח</label><input id="item-note" type="text" maxlength="120" placeholder="למשל: בלי בצל, חתוך ל-8" autocomplete="off"></div>
       <div class="sheet-actions">
@@ -327,6 +380,7 @@
     return { ok: true, fee: free ? 0 : t.fee, town: t, free, toFree: t.freeOver != null && !free ? t.freeOver - sub : 0, progress: t.freeOver ? sub / t.freeOver : 1 };
   }
   const phoneOk = p => (p || '').replace(/\D/g, '').length >= 9;
+  const AF = CONFIG.addressField || {}; // טקסטים לשדה הכתובת (לא חובה)
   function validation() {
     const sub = subtotal(), d = calcDelivery(sub);
     if (!status.open) return { ok: false, reason: `החנות סגורה כעת. ${status.next}` };
@@ -334,7 +388,7 @@
     if (!d.ok) return { ok: false, reason: d.reason };
     if (!state.name.trim()) return { ok: false, reason: 'נא למלא שם' };
     if (!phoneOk(state.phone)) return { ok: false, reason: 'נא למלא מספר טלפון תקין' };
-    if (state.mode === 'delivery' && !state.address.trim()) return { ok: false, reason: 'נא למלא כתובת למשלוח (או תיאור מקום בבסיס)' };
+    if (state.mode === 'delivery' && !state.address.trim()) return { ok: false, reason: AF.missing || 'נא למלא כתובת למשלוח (או תיאור מקום בבסיס)' };
     return { ok: true, d };
   }
 
@@ -351,7 +405,7 @@
       <div class="sec-t">פרטים</div>
       <div class="field"><label for="f-name">שם</label><input id="f-name" data-f="name" type="text" autocomplete="name" value="${esc(state.name)}"></div>
       <div class="field"><label for="f-phone">טלפון</label><input id="f-phone" data-f="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="05X-XXXXXXX" value="${esc(state.phone)}"></div>
-      <div class="field" id="addr-wrap"><label for="f-address">כתובת למשלוח</label><textarea id="f-address" data-f="address" rows="2" placeholder="רחוב ומספר, או: בסיס / שער / מיקום מפגש">${esc(state.address)}</textarea><p class="hint">לחיילים בבסיס: כתבו את שם הבסיס ואיפה לפגוש את השליח.</p></div>
+      <div class="field" id="addr-wrap"><label for="f-address">כתובת למשלוח</label><textarea id="f-address" data-f="address" rows="2" placeholder="${esc(AF.placeholder || 'רחוב ומספר, או: בסיס / שער / מיקום מפגש')}">${esc(state.address)}</textarea>${AF.hint === '' ? '' : `<p class="hint">${esc(AF.hint || 'לחיילים בבסיס: כתבו את שם הבסיס ואיפה לפגוש את השליח.')}</p>`}</div>
       <div class="field"><label for="f-notes">הערות להזמנה</label><textarea id="f-notes" data-f="notes" rows="2" placeholder="לא חובה">${esc(state.notes)}</textarea></div>
       <div class="sec-t">תשלום</div>
       <div class="pay" id="pay"></div>
@@ -376,7 +430,7 @@
           <div style="display:flex;align-items:center"><div class="qty"><button type="button" data-lq="${i}/-1">−</button><span class="v">${l.qty}</span><button type="button" data-lq="${i}/1">+</button></div><button type="button" class="remove" data-rm="${i}">הסרה</button></div>
         </div>
         <div class="line-price">${money(l.unit * l.qty)}</div>
-      </div>`).join('')}</div>`;
+      </div>`).join('')}</div>${comboCalc().applied.map(c => `<div class="dinfo good combo-hit">מבצע הופעל: ${esc(c.label)} · חסכתם ${money(c.amount)}</div>`).join('')}`;
   }
   function renderDeal() {
     const el = $('#deal'); if (!el) return;
@@ -419,11 +473,11 @@
     el.innerHTML = CONFIG.payment.map(p => `<label class="opt"><input type="radio" name="pay" value="${p.id}" ${state.payment === p.id ? 'checked' : ''}><span>${esc(p.label)} ${payWhen()}</span></label>`).join('');
   }
   function renderTotals() {
-    const sub = subtotal(), d = calcDelivery(sub), v = validation();
+    const cc = comboCalc(), sub = subtotal(), d = calcDelivery(sub), v = validation();
     const feeLine = state.mode === 'pickup' ? `<div><span>איסוף עצמי</span><span>ללא עלות</span></div>`
       : d.town ? `<div><span>משלוח ל${esc(d.town.town)}</span><span class="${d.free ? 'free' : ''}">${d.free ? 'חינם' : money(d.fee)}</span></div>` : `<div><span>משלוח</span><span>—</span></div>`;
     const total = sub + (d.ok || d.town ? d.fee : 0);
-    $('#totals').innerHTML = `<div><span>סכום ביניים</span><span>${money(sub)}</span></div>${feeLine}<div class="grand"><span>סה״כ לתשלום</span><span>${money(total)}</span></div>`;
+    $('#totals').innerHTML = `<div><span>סכום ביניים</span><span>${money(sub + cc.save)}</span></div>${cc.applied.map(a => `<div class="disc"><span>מבצע: ${esc(a.label)}</span><span>−${money(a.amount)}</span></div>`).join('')}${feeLine}<div class="grand"><span>סה״כ לתשלום</span><span>${money(total)}</span></div>`;
     const send = $('#send'), msg = $('#send-msg'), st = $('#send-total');
     if (st) st.textContent = `· ${money(total)}`;
     if (v.ok) { send.setAttribute('aria-disabled', 'false'); if (VIA_WA) send.href = waLink(sub, d, total); msg.textContent = ''; msg.className = 'msg ok'; }
@@ -439,7 +493,9 @@
       if (l.opts.length) L.push(`   ${l.deal ? 'כולל' : 'תוספות'}: ${l.opts.map(o => o.label).join(', ')}`);
       if (l.note) L.push(`   הערה: ${l.note}`);
     });
-    L.push('', `סכום ביניים: ${money(sub)}`);
+    const cc = comboCalc();
+    L.push('', `סכום ביניים: ${money(sub + cc.save)}`);
+    cc.applied.forEach(a => L.push(`מבצע ${a.label}: −${money(a.amount)}`));
     if (state.mode === 'pickup') L.push(`איסוף עצמי – ללא דמי משלוח`);
     else L.push(`משלוח ל${d.town.town}: ${d.free ? 'חינם' : money(d.fee)}`);
     L.push(`*סה״כ לתשלום: ${money(total)}*`, '');
@@ -460,7 +516,7 @@
       name: state.name.trim(), phone: state.phone.trim(), notes: state.notes.trim(),
       payment: state.payment, paymentLabel: (CONFIG.payment.find(p => p.id === state.payment) || {}).label || '',
       lines: state.cart.map(l => ({ name: l.name, sizeLabel: l.sizeLabel, opts: l.opts.map(o => o.label), note: l.note, qty: l.qty, unit: l.unit, deal: !!l.deal })),
-      subtotal: sub, fee: d.fee, total,
+      subtotal: sub, discounts: comboCalc().applied, fee: d.fee, total,
     });
   }
   function finishOrder(o) {
@@ -479,6 +535,7 @@
         <p class="confirm-no">הזמנה מס׳ <b>${o.no}</b></p>
         <p class="confirm-eta">${o.type === 'pickup' ? `מוכנה לאיסוף בעוד כ-<b>${eta} דק׳</b> ב${esc(sh.address)}` : `השליח בדרך ל${esc(o.town)} בעוד כ-<b>${eta} דק׳</b>`}</p>
         <div class="confirm-lines">${o.lines.map(l => `<div><span>${l.qty}× ${esc(l.name)}${l.sizeLabel ? ` (${esc(l.sizeLabel)})` : ''}</span><span>${money(l.unit * l.qty)}</span></div>`).join('')}
+          ${(o.discounts || []).map(a => `<div class="disc"><span>מבצע: ${esc(a.label)}</span><span>−${money(a.amount)}</span></div>`).join('')}
           ${o.type === 'delivery' ? `<div><span>משלוח</span><span>${o.fee ? money(o.fee) : 'חינם'}</span></div>` : ''}
           <div class="grand"><span>לתשלום ${o.type === 'pickup' ? 'באיסוף' : 'לשליח'} (${esc(o.paymentLabel)})</span><span>${money(o.total)}</span></div></div>
         <p class="hint">אם משהו לא ברור נתקשר אליך ל-${esc(o.phone)}. שאלות? ${esc(sh.phone)}</p>

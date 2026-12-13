@@ -111,6 +111,7 @@ svg { width: 20px; height: 20px; flex: 0 0 auto; }
 .lines .p { color: var(--muted); font-size: .9rem; white-space: nowrap; }
 .onotes { margin-top: 10px; background: #FFF8E1; color: #6B4A00; border-radius: 12px; padding: 8px 12px; font-size: .9rem; font-weight: 600; }
 .tot { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--rule); font-size: .9rem; color: var(--muted); }
+.tot .disc { color: var(--green); font-weight: 600; flex: 0 0 100%; }
 .tot b { color: var(--ink); font-size: 1.05rem; margin-inline-start: auto; }
 .eta { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: .88rem; color: var(--muted); }
 .eta select { min-height: 38px; border: 1.5px solid #DDD; border-radius: 10px; padding: 0 8px; background: #fff; font-weight: 600; color: var(--ink); }

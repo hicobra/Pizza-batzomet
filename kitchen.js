@@ -33,11 +33,13 @@
 
   /* ---------- שעות פתיחה (תצוגה בלבד) ---------- */
   function openNow() {
-    const d = new Date(); const wd = d.getDay(), t = d.getHours() * 60 + d.getMinutes();
-    const [oh, om] = CONFIG.hours.weekdays.open.split(':').map(Number), [ch, cm] = CONFIG.hours.weekdays.close.split(':').map(Number);
-    if (wd === 5) return false;
-    if (wd === 6) return t >= 18 * 60 && t <= ch * 60 + cm; // קירוב למוצ״ש
-    return t >= oh * 60 + om && t <= ch * 60 + cm;
+    const H = CONFIG.hours, d = new Date(), wd = d.getDay(), t = d.getHours() * 60 + d.getMinutes();
+    const min = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
+    const within = x => t >= min(x.open) && t <= min(x.close);
+    if (H.weekdays.days.includes(wd)) return within(H.weekdays);
+    if (wd === 5) return !!(H.friday && H.friday.open) && within(H.friday);
+    if (H.motzeiShabbat) return t >= 18 * 60 && t <= min(H.motzeiShabbat.close); // קירוב למוצ״ש
+    return !!(H.saturday && H.saturday.open) && within(H.saturday);
   }
 
   // מצב דמו "תמיד פתוח": מההגדרות, ואם לא נקבע – מ-config
@@ -151,7 +153,7 @@
       ${o.type === 'delivery' ? `<div class="addr"><b>כתובת:</b> ${esc(o.address)}</div>` : ''}
       <ul class="lines">${lines}</ul>
       ${o.notes ? `<div class="onotes">הערות: ${esc(o.notes)}</div>` : ''}
-      <div class="tot"><span>סכום ${money(o.subtotal)}</span>${o.type === 'delivery' ? `<span>משלוח ${o.fee ? money(o.fee) : 'חינם'}</span>` : ''}<b>סה״כ ${money(o.total)}</b></div>
+      <div class="tot">${(o.discounts || []).map(a => `<span class="disc">מבצע ${esc(a.label)} −${money(a.amount)}</span>`).join('')}<span>סכום ${money(o.subtotal)}</span>${o.type === 'delivery' ? `<span>משלוח ${o.fee ? money(o.fee) : 'חינם'}</span>` : ''}<b>סה״כ ${money(o.total)}</b></div>
       ${ACTIVE.includes(o.status) ? `<div class="eta"><span>זמן משוער ללקוח:</span><select data-eta>${[15, 20, 25, 30, 40, 50, 60, 75, 90, 105, 120, 150, 180].map(m => `<option value="${m}" ${m === eta ? 'selected' : ''}>${etaLabel(m)}</option>`).join('')}</select></div>` : ''}
       <div class="actions">${actions}${tel ? `<a class="kbtn wa" target="_blank" rel="noopener" href="https://wa.me/${ilPhone(tel)}?text=${encodeURIComponent(waMsg)}" title="הודעה ללקוח" aria-label="הודעה ללקוח בוואטסאפ">${I.wa}</a>` : ''}<button class="kbtn icon" data-act="print" title="הדפסה" aria-label="הדפסה">${I.print}</button>${ACTIVE.includes(o.status) ? `<button class="kbtn icon" data-act="cancelled" title="ביטול" aria-label="ביטול">${I.x}</button>` : ''}</div>
       <div class="hist">${(o.history || []).map(h => `${ST[h.status]} ${hhmm(h.at)}`).join(' · ')}</div>
@@ -199,10 +201,10 @@
 
   /* ---------- הזמנת דמו אקראית ---------- */
   const NAMES = ['דנה לוי', 'יוסי כהן', 'נועה פרידמן', 'אבי מזרחי', 'שירה ברק', 'אלי גולן', 'תמר אדלר', 'רועי שפירא', 'מיכל נחום', 'איתי רז'];
-  const ADDR = ['רחוב הזית 12, קומה 2', 'שער הבסיס, ליד הש"ג', 'הגפן 4, דירה 7', 'מגרש הכדורגל, מפגש בכניסה', 'הרימון 9'];
+  const ADDR = K.sampleAddresses || ['רחוב הזית 12, קומה 2', 'שער הבסיס, ליד הש"ג', 'הגפן 4, דירה 7', 'מגרש הכדורגל, מפגש בכניסה', 'הרימון 9'];
   const pick = a => a[Math.floor(Math.random() * a.length)];
   function demoOrder() {
-    const pizzas = CONFIG.menu.find(c => c.id === 'pizzas'), extras = CONFIG.menu.filter(c => ['breads', 'pasta', 'salads', 'drinks', 'desserts'].includes(c.id));
+    const pizzas = CONFIG.menu.find(c => c.id === 'pizzas'), extras = CONFIG.menu.filter(c => (K.demoCats || ['breads', 'pasta', 'salads', 'drinks', 'desserts']).includes(c.id));
     const lines = [];
     const pz = pick(pizzas.items.filter(i => i.personal != null && i.family != null)); const fam = Math.random() < .6; const tier = pick(pizzas.toppingTiers);
     const opts = Math.random() < .7 ? [pick(tier.options)] : [];
