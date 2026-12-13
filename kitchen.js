@@ -147,19 +147,28 @@
       <ul class="lines">${lines}</ul>
       ${o.notes ? `<div class="onotes">הערות: ${esc(o.notes)}</div>` : ''}
       <div class="tot"><span>סכום ${money(o.subtotal)}</span>${o.type === 'delivery' ? `<span>משלוח ${o.fee ? money(o.fee) : 'חינם'}</span>` : ''}<b>סה״כ ${money(o.total)}</b></div>
-      ${ACTIVE.includes(o.status) ? `<div class="eta"><span>זמן משוער ללקוח:</span><select data-eta>${[15, 20, 25, 30, 40, 50, 60, 75, 90].map(m => `<option value="${m}" ${m === eta ? 'selected' : ''}>${m} דק׳</option>`).join('')}</select></div>` : ''}
+      ${ACTIVE.includes(o.status) ? `<div class="eta"><span>זמן משוער ללקוח:</span><select data-eta>${[15, 20, 25, 30, 40, 50, 60, 75, 90, 105, 120, 150, 180].map(m => `<option value="${m}" ${m === eta ? 'selected' : ''}>${etaLabel(m)}</option>`).join('')}</select></div>` : ''}
       <div class="actions">${actions}${tel ? `<a class="kbtn wa" target="_blank" rel="noopener" href="https://wa.me/${ilPhone(tel)}?text=${encodeURIComponent(waMsg)}" title="הודעה ללקוח" aria-label="הודעה ללקוח בוואטסאפ">${I.wa}</a>` : ''}<button class="kbtn icon" data-act="print" title="הדפסה" aria-label="הדפסה">${I.print}</button>${ACTIVE.includes(o.status) ? `<button class="kbtn icon" data-act="cancelled" title="ביטול" aria-label="ביטול">${I.x}</button>` : ''}</div>
       <div class="hist">${(o.history || []).map(h => `${ST[h.status]} ${hhmm(h.at)}`).join(' · ')}</div>
     </article>`;
   }
   const ilPhone = d => d.startsWith('0') ? '972' + d.slice(1) : d;
+  function etaLabel(m) {
+    if (m < 60) return `${m} דק׳`;
+    if (m === 60) return 'שעה';
+    if (m === 90) return 'שעה וחצי';
+    if (m === 120) return 'שעתיים';
+    const h = Math.floor(m / 60), r = m % 60;
+    return `${h === 1 ? 'שעה' : h === 2 ? 'שעתיים' : h + ' שעות'}${r === 30 ? ' וחצי' : r ? ` ו-${r} דק׳` : ''}`;
+  }
+
   function waText(o, eta) {
     const sh = CONFIG.shop.name, pay = `${money(o.total)} (${o.paymentLabel || ''})`;
     if (o.status === 'out') return `שלום ${o.name}, הזמנה מס׳ ${o.no} יצאה אליך עם השליח ל${o.town}. לתשלום: ${pay}. בתיאבון! – ${sh}`;
     if (o.status === 'ready') return `שלום ${o.name}, הזמנה מס׳ ${o.no} מוכנה לאיסוף ב${sh}. לתשלום: ${pay}. מחכים לך!`;
     if (o.status === 'done') return `תודה שהזמנת מ${sh}! נשמח לראותך שוב 🍕`;
     if (o.status === 'cancelled') return `שלום ${o.name}, לצערנו לא נוכל לספק את הזמנה מס׳ ${o.no} כרגע. מתנצלים – ${sh}`;
-    return `שלום ${o.name}, קיבלנו את הזמנה מס׳ ${o.no} ב${sh} 🍕 ${o.type === 'pickup' ? 'ההזמנה תהיה מוכנה לאיסוף' : 'השליח יגיע'} בעוד כ-${eta} דקות. תודה!`;
+    return `שלום ${o.name}, קיבלנו את הזמנה מס׳ ${o.no} ב${sh} 🍕 ${o.type === 'pickup' ? 'ההזמנה תהיה מוכנה לאיסוף' : 'השליח יגיע'} בעוד כ-${etaLabel(eta)}. תודה!`;
   }
 
   /* ---------- אירועים ---------- */
