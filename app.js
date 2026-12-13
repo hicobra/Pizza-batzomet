@@ -141,8 +141,14 @@
 
   // (store מוגדר למעלה, לפני קריאת המחירים)
   const paused = () => !!(store && store.settings().paused);
+  // מצב דמו "תמיד פתוח": מההגדרות (מסך העובדים) ואם לא נקבע שם – מ-config. לא חל כשמדמים שעה עם ?t=
+  const alwaysOpen = () => { const v = store ? store.settings().alwaysOpen : undefined; return typeof v === 'boolean' ? v : !!(CONFIG.demo && CONFIG.demo.alwaysOpen); };
   function renderStatus() {
-    status = shopStatus();
+    const np = nowParts();
+    status = shopStatus(np);
+    const forced = !status.open && !np.override && alwaysOpen();
+    if (forced) status = { open: true, demoOpen: true, short: 'פתוח להזמנות', next: 'מצב דמו' };
+    if (!np.override) { const chip = $('#demo-time'); chip.hidden = !forced; if (forced) chip.textContent = 'דמו: מקבלים הזמנות גם מחוץ לשעות הפעילות'; }
     // "השהיית הזמנות" ממסך העובדים: החנות פתוחה אבל לא מקבלת הזמנות כרגע
     if (status.open && paused()) status = { open: false, paused: true, short: 'ההזמנות מושהות', next: 'עומס בחנות – נסו שוב בעוד כמה דקות' };
     const el = $('#status');

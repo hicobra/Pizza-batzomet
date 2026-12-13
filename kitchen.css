@@ -122,8 +122,9 @@ svg { width: 20px; height: 20px; flex: 0 0 auto; }
 .hist { margin-top: 10px; font-size: .74rem; color: #B0B0B0; }
 
 /* ---- תחתית / דמו (כמו הפוטר באתר) ---- */
-.kfoot { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(255,255,255,.96); backdrop-filter: blur(8px); border-top: 1px solid var(--rule); padding: 8px 20px; padding-bottom: calc(8px + env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.kfoot-demo { display: flex; align-items: center; gap: 8px; }
+.kfoot { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(255,255,255,.96); backdrop-filter: blur(8px); border-top: 1px solid var(--rule); padding: 8px 20px; padding-bottom: calc(8px + env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: space-between; gap: 8px 10px; flex-wrap: wrap; }
+.kfoot-demo { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+#demo-hours[aria-pressed="true"] { background: #EEF7EC; border-color: var(--green); color: #245F22; }
 .kfoot .link { white-space: nowrap; }
 .kfoot-links { display: flex; gap: 14px; }
 .demo-badge { display: inline-block; background: var(--ink); color: #fff; font-weight: 700; font-size: .7rem; padding: 2px 8px; border-radius: 4px; letter-spacing: .04em; }
@@ -139,6 +140,13 @@ svg { width: 20px; height: 20px; flex: 0 0 auto; }
   .kh-actions { order: 5; margin-inline-start: auto; }
   .kh-actions .kbtn { padding: 0 12px; font-size: .82rem; }
   .ktabs { gap: 18px; }
+  /* תחתית בשתי שורות: כפתורי דמו למעלה, מתג שעות + קישורים למטה */
+  .kfoot { padding-inline: 14px; }
+  .kfoot-demo { display: contents; }
+  .kfoot-links { margin-inline-start: auto; }
+  .kfoot-links .lg { display: none; }
+  .board { padding-bottom: 150px; }
+  .ktoast { bottom: 124px; }
 }
 
 /* ---- הדפסת פתק מטבח ---- */

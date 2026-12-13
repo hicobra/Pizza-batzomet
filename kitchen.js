@@ -40,6 +40,9 @@
     return t >= oh * 60 + om && t <= ch * 60 + cm;
   }
 
+  // מצב דמו "תמיד פתוח": מההגדרות, ואם לא נקבע – מ-config
+  const alwaysOpen = () => { const v = store.settings().alwaysOpen; return typeof v === 'boolean' ? v : !!(CONFIG.demo && CONFIG.demo.alwaysOpen); };
+
   /* ---------- מצב ---------- */
   let view = 'active', known = new Set(store.list().map(o => o.id)), toastT;
   function toast(msg) { const el = $('#ktoast'); el.textContent = msg; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 1800); }
@@ -83,8 +86,10 @@
   /* ---------- כותרת + נתונים ---------- */
   function renderHeader() {
     const s = store.settings(); const chip = $('#shop-status');
-    chip.className = 'status ' + (s.paused ? 'paused' : openNow() ? '' : 'closed');
-    $('#shop-status-text').textContent = s.paused ? 'ההזמנות מושהות' : openNow() ? 'פתוח – מקבלים הזמנות' : 'סגור לפי שעות הפעילות';
+    const always = alwaysOpen(), open = openNow() || always;
+    chip.className = 'status ' + (s.paused ? 'paused' : open ? '' : 'closed');
+    $('#shop-status-text').textContent = s.paused ? 'ההזמנות מושהות' : openNow() ? 'פתוח – מקבלים הזמנות' : always ? 'פתוח – מקבלים הזמנות (דמו: תמיד פתוח)' : 'סגור לפי שעות הפעילות';
+    const hb = $('#demo-hours'); hb.setAttribute('aria-pressed', String(always)); hb.textContent = always ? 'שעות: תמיד פתוח' : 'שעות: לפי השעון';
     $('#pause-btn').setAttribute('aria-pressed', String(!!s.paused));
     $('#pause-btn').innerHTML = s.paused ? `${I.play}<span>חזרה לקבלת הזמנות</span>` : `${I.pause}<span>השהיית הזמנות</span>`;
     $('#paused-bar').hidden = !s.paused;
@@ -177,6 +182,7 @@
     const tab = t.closest('.ktab'); if (tab) { view = tab.dataset.view; renderAll(); return; }
     if (t.closest('#pause-btn') || t.closest('[data-resume]')) { const s = store.settings(); store.setSettings({ paused: !s.paused }); toast(!s.paused ? 'ההזמנות מושהות' : 'חזרנו לקבל הזמנות'); return; }
     if (t.closest('#sound-btn')) { unlockAudio(); const on = store.settings().soundOn === false; store.setSettings({ soundOn: on }); if (on) beep(); return; }
+    if (t.closest('#demo-hours')) { const on = !alwaysOpen(); store.setSettings({ alwaysOpen: on }); toast(on ? 'דמו: האתר מקבל הזמנות בכל שעה' : 'האתר פועל לפי שעות הפעילות'); return; }
     if (t.closest('#demo-add')) { const o = store.add(demoOrder()); toast(`נוספה הזמנת דמו מס׳ ${o.no}`); return; }
     if (t.closest('#demo-clear')) { if (confirm('למחוק את כל ההזמנות מהדמו?')) store.clear(); return; }
     const act = t.closest('[data-act]'); if (!act) return;
