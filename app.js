@@ -173,18 +173,47 @@
     $$('[data-add]').forEach(el => { const [c, i] = el.dataset.add.split('/'); el.outerHTML = addBtn(c, i); });
   }
 
-  /* ---------------- scroll spy ---------------- */
+  /* ---------------- scroll spy + ניווט טאבים ---------------- */
   function initSpy() {
-    const tabs = $$('.tab');
-    const setActive = id => { tabs.forEach(t => t.classList.toggle('active', t.dataset.tab === id)); const a = $('.tab.active'); if (a) a.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); };
-    const secs = $$('.category');
-    const io = new IntersectionObserver(entries => {
-      const vis = entries.filter(e => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-      if (vis.length) setActive(vis[0].target.dataset.cat);
-    }, { rootMargin: '-120px 0px -60% 0px', threshold: 0 });
-    secs.forEach(s => io.observe(s));
-    setActive(cats[0].id);
-    window.addEventListener('scroll', () => $('#topbar').classList.toggle('scrolled', scrollY > 8), { passive: true });
+    const tabs = $$('.tab'), bar = $('#tabs-inner'), secs = $$('.category');
+    const offset = () => $('#topbar').getBoundingClientRect().height + $('#tabs').getBoundingClientRect().height + 2;
+    let locked = null, lockTimer = 0, raf = 0;
+    const centerTab = (tab, smooth) => {
+      const b = bar.getBoundingClientRect(), t = tab.getBoundingClientRect();
+      const d = (t.left + t.width / 2) - (b.left + b.width / 2);
+      if (Math.abs(d) > 2) bar.scrollBy({ left: d, behavior: smooth ? 'smooth' : 'auto' });
+    };
+    const setActive = (id, smooth = true) => {
+      let act = null;
+      tabs.forEach(t => { const on = t.dataset.tab === id; t.classList.toggle('active', on); if (on) act = t; });
+      if (act) centerTab(act, smooth);
+    };
+    const current = () => {
+      const top = offset() + 4; let cur = secs[0];
+      for (const sec of secs) { if (sec.getBoundingClientRect().top <= top) cur = sec; else break; }
+      return cur.dataset.cat;
+    };
+    const spy = () => { if (locked) return; const id = current(); if (!$('.tab.active') || $('.tab.active').dataset.tab !== id) setActive(id); };
+    const unlock = () => { locked = null; clearTimeout(lockTimer); };
+    const goTo = id => {
+      const sec = $(`#cat-${id}`); if (!sec) return;
+      const top = Math.max(0, sec.getBoundingClientRect().top + scrollY - offset() + 1);
+      locked = id; setActive(id);
+      clearTimeout(lockTimer); lockTimer = setTimeout(unlock, 1200);
+      window.scrollTo({ top, behavior: 'smooth' });
+      if (history.replaceState) history.replaceState(null, '', `#cat-${id}`);
+    };
+    bar.addEventListener('click', e => { const t = e.target.closest('.tab'); if (!t) return; e.preventDefault(); goTo(t.dataset.tab); });
+    // גלילה ידנית של המשתמש משחררת את הנעילה
+    ['touchstart', 'wheel', 'keydown'].forEach(ev => window.addEventListener(ev, unlock, { passive: true }));
+    if ('onscrollend' in window) window.addEventListener('scrollend', () => { if (locked) { clearTimeout(lockTimer); lockTimer = setTimeout(unlock, 150); } });
+    window.addEventListener('scroll', () => {
+      $('#topbar').classList.toggle('scrolled', scrollY > 8);
+      if (!raf) raf = requestAnimationFrame(() => { raf = 0; spy(); });
+    }, { passive: true });
+    window.addEventListener('resize', spy);
+    setActive(cats[0].id, false);
+    if (location.hash.startsWith('#cat-')) setTimeout(() => goTo(location.hash.slice(5)), 50);
   }
 
   /* ---------------- גיליון פריט ---------------- */

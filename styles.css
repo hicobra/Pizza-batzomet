@@ -68,7 +68,7 @@ a { color: inherit; text-decoration: none; }
 .tab.active { color: var(--ink); border-color: var(--red); }
 
 /* ---- Menu ---- */
-.category { padding-top: 26px; scroll-margin-top: 112px; }
+.category { padding-top: 26px; scroll-margin-top: calc(112px + env(safe-area-inset-top)); }
 .category h2 { font-family: var(--display); font-weight: 400; font-size: 1.5rem; text-align: center; }
 .category h2::after, .info h2::after { content: ""; display: block; width: 36px; height: 3px; margin: 8px auto 0; border-radius: 2px; background: linear-gradient(90deg, var(--green) 0 33.4%, var(--yellow) 33.4% 66.7%, var(--red) 66.7% 100%); }
 .category .cat-sub { text-align: center; color: var(--muted); font-size: .82rem; margin-top: 2px; }
@@ -102,7 +102,7 @@ a { color: inherit; text-decoration: none; }
 body.closed .card-add, body.closed .row .card-add { border-color: #D0D0D0; color: #B5B5B5; }
 
 /* ---- Info sections ---- */
-.info { padding-top: 34px; scroll-margin-top: 112px; }
+.info { padding-top: 34px; scroll-margin-top: calc(112px + env(safe-area-inset-top)); }
 .info h2 { font-family: var(--display); font-weight: 400; font-size: 1.5rem; text-align: center; }
 .info .lead { text-align: center; color: var(--muted); font-size: .88rem; margin-top: 4px; }
 .towns { display: grid; grid-template-columns: minmax(0, 1fr); margin-top: 14px; font-size: .88rem; }
