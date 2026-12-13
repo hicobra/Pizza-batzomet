@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>מסך הזמנות – פיצה בצומת (דמו)</title>
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Hebrew:wght@400;500;600;700&family=Secular+One&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="kitchen.css">
+</head>
+<body>
+
+  <!-- שער כניסה (קוד עובדים) -->
+  <div class="gate" id="gate">
+    <form class="gate-box" id="gate-form" autocomplete="off">
+      <img src="assets/logo.png" alt="">
+      <h1>מסך עובדים</h1>
+      <p>הזינו קוד כניסה</p>
+      <input id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" aria-label="קוד כניסה" autofocus>
+      <button type="submit" class="kbtn primary">כניסה</button>
+      <p class="gate-err" id="gate-err" hidden>קוד שגוי</p>
+      <p class="gate-hint">דמו · קוד: <b id="gate-pin"></b></p>
+    </form>
+  </div>
+
+  <div class="app" id="app" hidden>
+    <header class="kh">
+      <div class="kh-brand">
+        <img src="assets/logo.png" alt="">
+        <div><div class="kh-title">מסך הזמנות</div><div class="kh-sub" id="shop-name"></div></div>
+      </div>
+      <div class="kh-mid">
+        <span class="chip" id="shop-status"><i class="dot"></i><span id="shop-status-text"></span></span>
+        <span class="clock" id="clock"></span>
+      </div>
+      <div class="kh-actions">
+        <button type="button" class="kbtn ghost" id="sound-btn" aria-pressed="true">🔔 צליל</button>
+        <button type="button" class="kbtn ghost" id="pause-btn" aria-pressed="false">⏸ השהיית הזמנות</button>
+      </div>
+    </header>
+
+    <div class="paused-bar" id="paused-bar" hidden>ההזמנות מושהות – לקוחות באתר רואים הודעת עומס ולא יכולים לשלוח הזמנה. <button type="button" class="link" data-resume>חזרה לקבלת הזמנות</button></div>
+
+    <section class="stats" id="stats"></section>
+
+    <nav class="ktabs" id="ktabs">
+      <button type="button" class="ktab active" data-view="active">פעילות <b id="n-active">0</b></button>
+      <button type="button" class="ktab" data-view="done">הושלמו <b id="n-done">0</b></button>
+      <button type="button" class="ktab" data-view="cancelled">בוטלו <b id="n-cancelled">0</b></button>
+    </nav>
+
+    <main class="board" id="board"></main>
+
+    <footer class="kfoot">
+      <div class="kfoot-demo">
+        <span class="demo-badge">דמו</span>
+        <button type="button" class="kbtn small" id="demo-add">+ הזמנת דמו</button>
+        <button type="button" class="kbtn small ghost" id="demo-clear">נקה הזמנות</button>
+      </div>
+      <a href="index.html" class="link">לאתר הלקוחות ←</a>
+    </footer>
+  </div>
+
+  <div class="ktoast" id="ktoast" hidden></div>
+
+  <script src="config.js"></script>
+  <script src="store.js"></script>
+  <script src="kitchen.js"></script>
+</body>
+</html>

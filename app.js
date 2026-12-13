@@ -136,16 +136,23 @@
     if (p.override) { const el = $('#demo-time'); el.hidden = false; el.textContent = `זמן דמו: יום ${DAY[p.weekday]} ${hhmm(p.h * 60 + p.mi)}`; }
   }
 
+  const store = window.OrderStore;
+  const paused = () => !!(store && store.settings().paused);
   function renderStatus() {
     status = shopStatus();
+    // "השהיית הזמנות" ממסך העובדים: החנות פתוחה אבל לא מקבלת הזמנות כרגע
+    if (status.open && paused()) status = { open: false, paused: true, short: 'ההזמנות מושהות', next: 'עומס בחנות – נסו שוב בעוד כמה דקות' };
     const el = $('#status');
     el.classList.toggle('closed', !status.open);
     $('#status-text').textContent = `${status.short} · ${status.next}`;
     document.body.classList.toggle('closed', !status.open);
     const b = $('#closed-banner');
     b.hidden = status.open;
-    if (!status.open) $('#closed-text').textContent = `החנות סגורה כעת. ${status.next}. אפשר לעיין בתפריט, ההזמנה תיפתח כשנחזור.`;
+    if (status.paused) $('#closed-text').textContent = 'יש עומס בחנות כרגע וההזמנות מושהות לכמה דקות. אפשר להכין את הסל – נפתח שוב ממש בקרוב.';
+    else if (!status.open) $('#closed-text').textContent = `החנות סגורה כעת. ${status.next}. אפשר לעיין בתפריט, ההזמנה תיפתח כשנחזור.`;
+    if ($('#totals')) renderTotals();
   }
+  if (store) store.subscribe(kind => { if (kind === 'settings') { renderStatus(); } });
 
   function renderMenu() {
     $('#tabs-inner').innerHTML = cats.map(c => `<a class="tab" href="#cat-${c.id}" data-tab="${c.id}">${esc(c.title)}</a>`).join('');
@@ -402,11 +409,11 @@
     if (v.ok) { send.setAttribute('aria-disabled', 'false'); send.href = waLink(sub, d, total); msg.textContent = ''; msg.className = 'msg ok'; }
     else { send.setAttribute('aria-disabled', 'true'); send.removeAttribute('href'); msg.textContent = v.reason; msg.className = 'msg'; }
   }
-  function waLink(sub, d, total) {
+  function waLink(sub, d, total, no) {
     const sh = CONFIG.shop;
     const pay = `${(CONFIG.payment.find(p => p.id === state.payment) || {}).label || ''} ${payWhen()}`;
     const L = [];
-    L.push(`*הזמנה חדשה – ${sh.name}*`, '');
+    L.push(`*הזמנה חדשה – ${sh.name}*${no ? ` · מס׳ ${no}` : ''}`, '');
     state.cart.forEach(l => {
       L.push(`${l.qty}× ${l.name}${l.sizeLabel ? ` (${l.sizeLabel})` : ''} – ${money(l.unit * l.qty)}`);
       if (l.opts.length) L.push(`   ${l.deal ? 'כולל' : 'תוספות'}: ${l.opts.map(o => o.label).join(', ')}`);
@@ -421,6 +428,24 @@
     L.push(`*שם:* ${state.name.trim()}`, `*טלפון:* ${state.phone.trim()}`, `*תשלום:* ${pay}`);
     if (state.notes.trim()) L.push(`*הערות:* ${state.notes.trim()}`);
     return `https://wa.me/${WA}?text=${encodeURIComponent(L.join('\n'))}`;
+  }
+  // שמירת ההזמנה במאגר (מסך העובדים קורא משם) – לפני פתיחת וואטסאפ
+  function placeOrder() {
+    if (!store) return null;
+    const sub = subtotal(), d = calcDelivery(sub), v = validation();
+    if (!v.ok) return null;
+    const total = sub + d.fee;
+    return store.add({
+      type: state.mode, town: state.mode === 'delivery' ? state.town : '', address: state.mode === 'delivery' ? state.address.trim() : '',
+      name: state.name.trim(), phone: state.phone.trim(), notes: state.notes.trim(),
+      payment: state.payment, paymentLabel: (CONFIG.payment.find(p => p.id === state.payment) || {}).label || '',
+      lines: state.cart.map(l => ({ name: l.name, sizeLabel: l.sizeLabel, opts: l.opts.map(o => o.label), note: l.note, qty: l.qty, unit: l.unit, deal: !!l.deal })),
+      subtotal: sub, fee: d.fee, total,
+    });
+  }
+  function finishOrder(o) {
+    if (o) { state.cart = []; state.notes = ''; save(); hideSheets(); renderCartBar(); refreshAddBadges(); toast(`הזמנה מס׳ ${o.no} נשלחה · פתחנו וואטסאפ`, true); }
+    else toast('ההזמנה נפתחה בוואטסאפ');
   }
   function renderCartBar() {
     const n = count(), bar = $('#cart-bar');
@@ -452,7 +477,7 @@
     if (t.closest('#deal-add')) { addDeal(); return; }
     const mode = t.closest('[data-mode]'); if (mode) { state.mode = mode.dataset.mode; save(); renderDeliveryUI(); renderPay(); renderTotals(); return; }
     const send = t.closest('#send'); if (send && send.getAttribute('aria-disabled') === 'true') { e.preventDefault(); return; }
-    if (send) { setTimeout(() => toast('ההזמנה נפתחה בוואטסאפ'), 300); }
+    if (send) { const o = placeOrder(); if (o) send.href = waLink(subtotal(), calcDelivery(subtotal()), o.total, o.no); setTimeout(() => finishOrder(o), 300); }
   });
   document.addEventListener('change', e => {
     const t = e.target;

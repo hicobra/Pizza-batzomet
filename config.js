@@ -242,4 +242,13 @@ const CONFIG = {
     { id: "cash", label: "מזומן" },
     { id: "bit", label: "ביט" },
   ],
+
+  // מסך עובדים (kitchen.html)
+  kitchen: {
+    pin: "1234",                 // קוד כניסה למסך (דמו)
+    etaDelivery: 40,             // זמן משוער ברירת מחדל למשלוח (דק')
+    etaPickup: 25,               // זמן משוער ברירת מחדל לאיסוף (דק')
+    warnAfterMin: 20,            // הזמנה פעילה מעל X דקות – צהוב
+    lateAfterMin: 35,            // מעל X דקות – אדום
+  },
 };
