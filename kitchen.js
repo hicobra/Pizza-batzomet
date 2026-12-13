@@ -14,6 +14,23 @@
   const ACTIVE = ['new', 'prep', 'ready', 'out'];
   const ST = { new: 'חדשה', prep: 'בהכנה', ready: 'מוכנה לאיסוף', out: 'במשלוח', done: 'הושלמה', cancelled: 'בוטלה' };
 
+  /* ---------- אייקוני קו (כמו באתר) ---------- */
+  const svg = inner => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
+  const I = {
+    bell: svg('<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15Z"/><path d="M10 20a2 2 0 0 0 4 0"/>'),
+    bellOff: svg('<path d="M6 16V11a6 6 0 0 1 9.5-4.9M18 11v5l1.5 2h-15"/><path d="M10 20a2 2 0 0 0 4 0"/><path d="M4 4l16 16"/>'),
+    pause: svg('<path d="M9 5v14M15 5v14"/>'),
+    play: svg('<path d="M7 5v14l11-7Z"/>'),
+    check: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+    flame: svg('<path d="M12 3c1 3 4 4.5 4 8.5a4 4 0 0 1-8 0c0-1.5.5-2.5 1.5-3.5.3 1.2 1 1.8 1.5 2 .2-2.5 0-4.5 1-7Z"/><path d="M5 20h14"/>'),
+    bike: svg('<circle cx="6" cy="16.5" r="3"/><circle cx="18" cy="16.5" r="3"/><path d="M6 16.5 9.5 9h4l3 7.5M12 9l2-3h3"/>'),
+    bag: svg('<path d="M6 8h12l1 12H5Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>'),
+    undo: svg('<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>'),
+    print: svg('<path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="8" rx="1.5"/><path d="M7 14h10v6H7Z"/>'),
+    x: svg('<path d="M6 6l12 12M18 6 6 18"/>'),
+    wa: svg('<path d="M20.5 11.7a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.4-4.2a8.5 8.5 0 1 1 15.6-4.6Z"/><path d="M9.2 8.6c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.7 1.7c.1.2 0 .4-.1.6l-.5.6c.6 1.1 1.5 2 2.7 2.6l.6-.6c.2-.2.4-.2.6-.1l1.6.8c.3.1.4.3.4.5-.1 1-1 1.7-2 1.7-3 0-6.2-3.2-6.2-6.2 0-.6.2-1.2.4-1.5Z"/>'),
+  };
+
   /* ---------- שעות פתיחה (תצוגה בלבד) ---------- */
   function openNow() {
     const d = new Date(); const wd = d.getDay(), t = d.getHours() * 60 + d.getMinutes();
@@ -66,13 +83,13 @@
   /* ---------- כותרת + נתונים ---------- */
   function renderHeader() {
     const s = store.settings(); const chip = $('#shop-status');
-    chip.className = 'chip ' + (s.paused ? 'paused' : openNow() ? '' : 'closed');
+    chip.className = 'status ' + (s.paused ? 'paused' : openNow() ? '' : 'closed');
     $('#shop-status-text').textContent = s.paused ? 'ההזמנות מושהות' : openNow() ? 'פתוח – מקבלים הזמנות' : 'סגור לפי שעות הפעילות';
     $('#pause-btn').setAttribute('aria-pressed', String(!!s.paused));
-    $('#pause-btn').textContent = s.paused ? '▶ חזרה לקבלת הזמנות' : '⏸ השהיית הזמנות';
+    $('#pause-btn').innerHTML = s.paused ? `${I.play}<span>חזרה לקבלת הזמנות</span>` : `${I.pause}<span>השהיית הזמנות</span>`;
     $('#paused-bar').hidden = !s.paused;
     $('#sound-btn').setAttribute('aria-pressed', String(s.soundOn !== false));
-    $('#sound-btn').textContent = s.soundOn === false ? '🔕 צליל כבוי' : '🔔 צליל';
+    $('#sound-btn').innerHTML = s.soundOn === false ? `${I.bellOff}<span>צליל כבוי</span>` : `${I.bell}<span>צליל</span>`;
   }
   function renderStats(all) {
     const today = all.filter(o => sameDay(o.createdAt));
@@ -115,23 +132,23 @@
     const lines = o.lines.map(l => `<li><span class="q">${l.qty}×</span><span>${esc(l.name)}${l.sizeLabel ? ` (${esc(l.sizeLabel)})` : ''}${l.opts && l.opts.length ? `<small>${l.deal ? 'כולל' : 'תוספות'}: ${esc(l.opts.join(', '))}</small>` : ''}${l.note ? `<small class="note">הערה: ${esc(l.note)}</small>` : ''}</span><span class="p">${money(l.unit * l.qty)}</span></li>`).join('');
     const tel = (o.phone || '').replace(/\D/g, '');
     const actions = {
-      new: `<button class="kbtn" data-act="prep">👨‍🍳 התחל הכנה</button>`,
-      prep: o.type === 'pickup' ? `<button class="kbtn green" data-act="ready">✓ מוכן לאיסוף</button>` : `<button class="kbtn green" data-act="out">🛵 יצא למשלוח</button>`,
-      ready: `<button class="kbtn green" data-act="done">✓ נאסף</button>`,
-      out: `<button class="kbtn green" data-act="done">✓ נמסר</button>`,
-      done: `<button class="kbtn ghost" data-act="new">↩ החזר לפעילות</button>`,
-      cancelled: `<button class="kbtn ghost" data-act="new">↩ שחזר הזמנה</button>`,
+      new: `<button class="kbtn" data-act="prep">${I.flame}<span>התחל הכנה</span></button>`,
+      prep: o.type === 'pickup' ? `<button class="kbtn green" data-act="ready">${I.bag}<span>מוכן לאיסוף</span></button>` : `<button class="kbtn green" data-act="out">${I.bike}<span>יצא למשלוח</span></button>`,
+      ready: `<button class="kbtn green" data-act="done">${I.check}<span>נאסף</span></button>`,
+      out: `<button class="kbtn green" data-act="done">${I.check}<span>נמסר</span></button>`,
+      done: `<button class="kbtn ghost" data-act="new">${I.undo}<span>החזר לפעילות</span></button>`,
+      cancelled: `<button class="kbtn ghost" data-act="new">${I.undo}<span>שחזר הזמנה</span></button>`,
     }[o.status];
     const waMsg = waText(o, eta);
     return `<article class="card st-${o.status}" data-id="${o.id}">
-      <div class="card-top"><span class="no">#${o.no}</span>${type}<span class="badge pay">${esc(o.paymentLabel || '')}</span><span class="ago ${ageClass(o)}">${hhmm(o.createdAt)} · ${ageText(o)}</span></div>
+      <div class="card-top"><span class="no">#${o.no}</span><span class="st st-${o.status}">${ST[o.status]}</span>${type}<span class="badge pay">${esc(o.paymentLabel || '')}</span><span class="ago ${ageClass(o)}">${hhmm(o.createdAt)} · ${ageText(o)}</span></div>
       <div class="cust"><b>${esc(o.name)}</b>${tel ? `<a class="tel" href="tel:${tel}">${esc(o.phone)}</a>` : ''}</div>
       ${o.type === 'delivery' ? `<div class="addr"><b>כתובת:</b> ${esc(o.address)}</div>` : ''}
       <ul class="lines">${lines}</ul>
       ${o.notes ? `<div class="onotes">הערות: ${esc(o.notes)}</div>` : ''}
       <div class="tot"><span>סכום ${money(o.subtotal)}</span>${o.type === 'delivery' ? `<span>משלוח ${o.fee ? money(o.fee) : 'חינם'}</span>` : ''}<b>סה״כ ${money(o.total)}</b></div>
       ${ACTIVE.includes(o.status) ? `<div class="eta"><span>זמן משוער ללקוח:</span><select data-eta>${[15, 20, 25, 30, 40, 50, 60, 75, 90].map(m => `<option value="${m}" ${m === eta ? 'selected' : ''}>${m} דק׳</option>`).join('')}</select></div>` : ''}
-      <div class="actions">${actions}${tel ? `<a class="kbtn wa" target="_blank" rel="noopener" href="https://wa.me/${ilPhone(tel)}?text=${encodeURIComponent(waMsg)}" title="הודעה ללקוח">💬</a>` : ''}<button class="kbtn icon" data-act="print" title="הדפסה">🖨</button>${ACTIVE.includes(o.status) ? `<button class="kbtn icon" data-act="cancelled" title="ביטול">✕</button>` : ''}</div>
+      <div class="actions">${actions}${tel ? `<a class="kbtn wa" target="_blank" rel="noopener" href="https://wa.me/${ilPhone(tel)}?text=${encodeURIComponent(waMsg)}" title="הודעה ללקוח" aria-label="הודעה ללקוח בוואטסאפ">${I.wa}</a>` : ''}<button class="kbtn icon" data-act="print" title="הדפסה" aria-label="הדפסה">${I.print}</button>${ACTIVE.includes(o.status) ? `<button class="kbtn icon" data-act="cancelled" title="ביטול" aria-label="ביטול">${I.x}</button>` : ''}</div>
       <div class="hist">${(o.history || []).map(h => `${ST[h.status]} ${hhmm(h.at)}`).join(' · ')}</div>
     </article>`;
   }

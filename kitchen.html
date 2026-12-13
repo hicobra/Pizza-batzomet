@@ -21,23 +21,23 @@
       <input id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" aria-label="קוד כניסה" autofocus>
       <button type="submit" class="kbtn primary">כניסה</button>
       <p class="gate-err" id="gate-err" hidden>קוד שגוי</p>
-      <p class="gate-hint">דמו · קוד: <b id="gate-pin"></b></p>
+      <p class="gate-hint"><span class="demo-badge">דמו</span> קוד כניסה: <b id="gate-pin"></b></p>
     </form>
   </div>
 
   <div class="app" id="app" hidden>
     <header class="kh">
-      <div class="kh-brand">
-        <img src="assets/logo.png" alt="">
-        <div><div class="kh-title">מסך הזמנות</div><div class="kh-sub" id="shop-name"></div></div>
-      </div>
-      <div class="kh-mid">
-        <span class="chip" id="shop-status"><i class="dot"></i><span id="shop-status-text"></span></span>
+      <div class="wrap">
+        <div class="kh-brand">
+          <img src="assets/logo.png" alt="">
+          <div><div class="kh-title" id="shop-name"></div><div class="kh-sub">מסך הזמנות · עובדים</div></div>
+        </div>
         <span class="clock" id="clock"></span>
-      </div>
-      <div class="kh-actions">
-        <button type="button" class="kbtn ghost" id="sound-btn" aria-pressed="true">🔔 צליל</button>
-        <button type="button" class="kbtn ghost" id="pause-btn" aria-pressed="false">⏸ השהיית הזמנות</button>
+        <span class="status" id="shop-status"><i class="dot"></i><span id="shop-status-text"></span></span>
+        <div class="kh-actions">
+          <button type="button" class="kbtn ghost" id="sound-btn" aria-pressed="true"><span>צליל</span></button>
+          <button type="button" class="kbtn ghost" id="pause-btn" aria-pressed="false"><span>השהיית הזמנות</span></button>
+        </div>
       </div>
     </header>
 
