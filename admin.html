@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ניהול – פיצה בצומת (דמו)</title>
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Hebrew:wght@400;500;600;700&family=Secular+One&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="kitchen.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+  <!-- שער כניסה (קוד בעלים) -->
+  <div class="gate" id="gate">
+    <form class="gate-box" id="gate-form" autocomplete="off">
+      <img src="assets/logo.png" alt="">
+      <h1>ניהול</h1>
+      <p>מחירים, זמינות, משלוחים ומבצע</p>
+      <input id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" aria-label="קוד כניסה" autofocus>
+      <button type="submit" class="kbtn primary">כניסה</button>
+      <p class="gate-err" id="gate-err" hidden>קוד שגוי</p>
+      <p class="gate-hint"><span class="demo-badge">דמו</span> קוד כניסה: <b id="gate-pin"></b></p>
+    </form>
+  </div>
+
+  <div class="app" id="app" hidden>
+    <header class="kh">
+      <div class="wrap">
+        <div class="kh-brand">
+          <img src="assets/logo.png" alt="">
+          <div><div class="kh-title" id="shop-name"></div><div class="kh-sub">ניהול · בעל העסק</div></div>
+        </div>
+        <span class="changes" id="changes" hidden></span>
+        <div class="kh-actions">
+          <button type="button" class="kbtn ghost" id="reset-btn" disabled>חזרה למחירי הבסיס</button>
+        </div>
+      </div>
+    </header>
+
+    <nav class="ktabs" id="ktabs">
+      <button type="button" class="ktab active" data-view="menu">תפריט</button>
+      <button type="button" class="ktab" data-view="towns">משלוחים</button>
+      <button type="button" class="ktab" data-view="deal">מבצע</button>
+    </nav>
+
+    <main class="admin" id="admin"></main>
+
+    <footer class="kfoot">
+      <div class="kfoot-demo">
+        <span class="demo-badge">דמו</span>
+        <span class="kfoot-note">כל שינוי נשמר מיד ומופיע באתר הלקוחות</span>
+      </div>
+      <span class="kfoot-links"><a href="kitchen.html" class="link">מסך עובדים ←</a><a href="index.html" class="link">לאתר הלקוחות ←</a></span>
+    </footer>
+  </div>
+
+  <div class="ktoast" id="ktoast" hidden></div>
+
+  <script src="config.js"></script>
+  <script src="store.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

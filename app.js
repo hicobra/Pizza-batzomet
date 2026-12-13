@@ -103,6 +103,8 @@
   try { Object.assign(state, JSON.parse(ls.get(STORE_KEY) || '{}')); } catch (e) { /* ignore */ }
   if (!Array.isArray(state.cart)) state.cart = [];
   const save = () => ls.set(STORE_KEY, JSON.stringify(state));
+  const store = window.OrderStore;
+  if (store && store.applyOverrides) store.applyOverrides(CONFIG); // מחירים/אזל/משלוחים ששונו במסך הניהול
   let status = shopStatus();
   const cats = CONFIG.menu;
   const findCat = id => cats.find(c => c.id === id);
@@ -137,7 +139,7 @@
     if (p.override) { const el = $('#demo-time'); el.hidden = false; el.textContent = `זמן דמו: יום ${DAY[p.weekday]} ${hhmm(p.h * 60 + p.mi)}`; }
   }
 
-  const store = window.OrderStore;
+  // (store מוגדר למעלה, לפני קריאת המחירים)
   const paused = () => !!(store && store.settings().paused);
   function renderStatus() {
     status = shopStatus();
@@ -153,16 +155,23 @@
     else if (!status.open) $('#closed-text').textContent = `החנות סגורה כעת. ${status.next}. אפשר לעיין בתפריט, ההזמנה תיפתח כשנחזור.`;
     if ($('#totals')) renderTotals();
   }
-  if (store) store.subscribe(kind => { if (kind === 'settings') { renderStatus(); } });
+  if (store) store.subscribe(kind => {
+    if (kind === 'settings') { renderStatus(); }
+    if (kind === 'overrides') { // בעל העסק שינה מחיר/זמינות/משלוח – מרעננים את התפריט בלי לאבד את הסל
+      store.applyOverrides(CONFIG); renderMenu(); refreshAddBadges();
+      if ($('#totals')) { renderDeal(); renderDeliveryUI(); renderTotals(); }
+      if (sheetCtx && !$('#sheet-item').hidden) hideSheets();
+    }
+  });
 
   function renderMenu() {
     $('#tabs-inner').innerHTML = cats.map(c => `<a class="tab" href="#cat-${c.id}" data-tab="${c.id}">${esc(c.title)}</a>`).join('');
     $('#menu').innerHTML = cats.map(c => {
       const sub = c.type === 'pizza' ? 'מחיר אישית / משפחתית. תוספות לפי בחירה.' : c.type === 'pasta' ? 'לבחירה: סוג פסטה ותוספות.' : '';
       const body = c.compact
-        ? `<ul class="list${c.thumbs ? ' thumbs' : ''}">${c.items.map(it => `<li><button class="row" type="button" data-open="${c.id}/${it.id}">${c.thumbs ? `<span class="thumb">${ICONS[c.id] || ICONS.pizzas}${photo(c, it)}</span>` : ''}<span class="row-name">${esc(it.name)}</span><span class="row-price">${money(it.price)}</span>${addBtn(c.id, it.id)}</button></li>`).join('')}</ul>`
+        ? `<ul class="list${c.thumbs ? ' thumbs' : ''}">${c.items.map(it => `<li><button class="row${it.soldOut ? ' soldout' : ''}" type="button" data-open="${c.id}/${it.id}">${c.thumbs ? `<span class="thumb">${ICONS[c.id] || ICONS.pizzas}${photo(c, it)}</span>` : ''}<span class="row-name">${esc(it.name)}</span><span class="row-price">${money(it.price)}</span>${addBtn(c.id, it.id)}</button></li>`).join('')}</ul>`
         : `<div class="grid">${c.items.map(it => `
-            <button class="card" type="button" data-open="${c.id}/${it.id}">
+            <button class="card${it.soldOut ? ' soldout' : ''}" type="button" data-open="${c.id}/${it.id}">
               <span class="circle">${ICONS[c.id] || ICONS.pizzas}${photo(c, it)}</span>
               <span class="card-name">${esc(it.name)}</span>
               ${it.desc ? `<span class="card-desc">${esc(it.desc)}</span>` : ''}
@@ -174,6 +183,7 @@
     }).join('');
   }
   function addBtn(catId, itemId) {
+    if (findItem(catId, itemId).soldOut) return `<span class="card-add out" data-add="${catId}/${itemId}">אזל</span>`;
     const n = state.cart.filter(l => l.catId === catId && l.itemId === itemId && !l.deal).reduce((a, l) => a + l.qty, 0);
     return `<span class="card-add ${n ? 'in' : ''}" data-add="${catId}/${itemId}">${n ? `${n} בסל` : '+'}</span>`;
   }
@@ -183,7 +193,7 @@
 
   /* ---------------- scroll spy + ניווט טאבים ---------------- */
   function initSpy() {
-    const tabs = $$('.tab'), bar = $('#tabs-inner'), secs = $$('.category');
+    const bar = $('#tabs-inner'), tabs = () => $$('.tab'), secs = () => $$('.category');
     const offset = () => $('#topbar').getBoundingClientRect().height + $('#tabs').getBoundingClientRect().height + 2;
     let locked = null, lockTimer = 0, raf = 0;
     const centerTab = (tab, smooth) => {
@@ -193,12 +203,12 @@
     };
     const setActive = (id, smooth = true) => {
       let act = null;
-      tabs.forEach(t => { const on = t.dataset.tab === id; t.classList.toggle('active', on); if (on) act = t; });
+      tabs().forEach(t => { const on = t.dataset.tab === id; t.classList.toggle('active', on); if (on) act = t; });
       if (act) centerTab(act, smooth);
     };
     const current = () => {
-      const top = offset() + 4; let cur = secs[0];
-      for (const sec of secs) { if (sec.getBoundingClientRect().top <= top) cur = sec; else break; }
+      const top = offset() + 4; const S = secs(); let cur = S[0];
+      for (const sec of S) { if (sec.getBoundingClientRect().top <= top) cur = sec; else break; }
       return cur.dataset.cat;
     };
     const spy = () => { if (locked) return; const id = current(); if (!$('.tab.active') || $('.tab.active').dataset.tab !== id) setActive(id); };
@@ -365,7 +375,7 @@
   function renderDeal() {
     const el = $('#deal'); if (!el) return;
     const D = CONFIG.deal;
-    if (!D || !D.enabled || !state.cart.length || state.cart.some(l => l.deal)) { el.innerHTML = ''; return; }
+    if (!D || !D.enabled || !state.cart.length || state.cart.some(l => l.deal) || D.items.some(x => !x.chooseFrom && findItem(x.categoryId, x.itemId).soldOut)) { el.innerHTML = ''; return; }
     const regular = D.items.reduce((a, x) => { const it = findItem(x.categoryId, x.itemId); return a + basePrice(it, x.size || null); }, 0);
     const choice = D.items.find(x => x.chooseFrom);
     const options = choice ? choice.chooseFrom.map(id => findItem(choice.categoryId, id)) : [];
@@ -488,9 +498,10 @@
   document.addEventListener('click', e => {
     const t = e.target;
     const add = t.closest('[data-add]');
-    if (add) { e.preventDefault(); const [c, i] = add.dataset.add.split('/'); if (!status.open) { toast(`סגור כעת · ${status.next}`); return; } if (findCat(c).compact) quickAdd(c, i); else openItem(c, i); return; }
+    const soldOut = (c, i) => { if (findItem(c, i).soldOut) { toast(`${findItem(c, i).name} אזל להיום`); return true; } return false; };
+    if (add) { e.preventDefault(); const [c, i] = add.dataset.add.split('/'); if (soldOut(c, i)) return; if (!status.open) { toast(`סגור כעת · ${status.next}`); return; } if (findCat(c).compact) quickAdd(c, i); else openItem(c, i); return; }
     const op = t.closest('[data-open]');
-    if (op) { const [c, i] = op.dataset.open.split('/'); if (findCat(c).compact) { if (!status.open) { toast(`סגור כעת · ${status.next}`); return; } quickAdd(c, i); } else openItem(c, i); return; }
+    if (op) { const [c, i] = op.dataset.open.split('/'); if (soldOut(c, i)) return; if (findCat(c).compact) { if (!status.open) { toast(`סגור כעת · ${status.next}`); return; } quickAdd(c, i); } else openItem(c, i); return; }
     if (t.closest('[data-close]') || t.id === 'backdrop') { hideSheets(); return; }
     if (t.closest('#cart-bar') || t.closest('#topcart')) { openCart(); return; }
     const q = t.closest('[data-q]'); if (q) { sheetCtx.qty = Math.max(1, sheetCtx.qty + (+q.dataset.q)); updateItemPrice(); return; }
