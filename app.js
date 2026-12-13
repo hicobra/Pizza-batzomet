@@ -131,7 +131,7 @@
     $('#pickup-note').textContent = `${CONFIG.pickup.label}: ${CONFIG.pickup.note}`;
     $('#towns').innerHTML = CONFIG.deliveryAreas.map(t => `<li><span>${esc(t.town)}</span><span>מינ׳ ${t.min} · ${t.fee} ${S}${t.freeOver ? ` · <b class="free">חינם מעל ${t.freeOver}</b>` : ''}</span></li>`).join('');
     const H = CONFIG.hours;
-    $('#hours-list').innerHTML = `<li><span>ראשון–חמישי</span><span>${H.weekdays.open}–${H.weekdays.close}</span></li><li><span>שישי</span><span>סגור</span></li><li><span>מוצאי שבת</span><span>מחצי שעה אחרי צאת השבת עד ${MS.close}</span></li>`;
+    $('#hours-list').innerHTML = `<li><span>ראשון–חמישי</span><span>${H.weekdays.open}–${H.weekdays.close}</span></li><li><span>שישי</span><span class="closed-day">סגור</span></li><li><span>מוצאי שבת</span><span>מחצי שעה אחרי צאת השבת עד ${MS.close}</span></li>`;
     const p = nowParts();
     if (p.override) { const el = $('#demo-time'); el.hidden = false; el.textContent = `זמן דמו: יום ${DAY[p.weekday]} ${hhmm(p.h * 60 + p.mi)}`; }
   }
@@ -254,14 +254,14 @@
     const existing = state.cart.find(l => l.key === key);
     if (existing) existing.qty += qty;
     else state.cart.push({ key, catId: cat.id, itemId: it.id, name: it.name, sizeLabel, opts: f.opts, note: f.note, unit: f.unit, qty });
-    save(); hideSheets(); refreshAddBadges(); renderCartBar(); toast(`${it.name} נוסף לסל`);
+    save(); hideSheets(); refreshAddBadges(); renderCartBar(); toast(`${it.name} נוסף לסל`, true);
   }
   function quickAdd(catId, itemId) {
     const it = findItem(catId, itemId);
     const key = JSON.stringify([catId, itemId, null, [], '']);
     const ex = state.cart.find(l => l.key === key);
     if (ex) ex.qty += 1; else state.cart.push({ key, catId, itemId, name: it.name, sizeLabel: '', opts: [], note: '', unit: it.price, qty: 1 });
-    save(); refreshAddBadges(); renderCartBar(); toast(`${it.name} נוסף לסל`);
+    save(); refreshAddBadges(); renderCartBar(); toast(`${it.name} נוסף לסל`, true);
   }
 
   /* ---------------- סל ---------------- */
@@ -342,7 +342,7 @@
     const D = CONFIG.deal;
     const opts = D.items.map(x => { const cat = findCat(x.categoryId); const id = x.chooseFrom ? state.dealDrink : x.itemId; const it = findItem(x.categoryId, id); return { label: `${it.name}${x.size && cat.sizeLabels ? ` (${cat.sizeLabels[x.size]})` : ''}`, price: 0 }; });
     state.cart.push({ key: 'deal', deal: true, catId: 'deal', itemId: 'deal', name: D.title, sizeLabel: '', opts, note: '', unit: D.price, qty: 1 });
-    save(); renderCartLines(); renderDeal(); renderDeliveryUI(); renderTotals(); renderCartBar(); toast('המבצע נוסף להזמנה');
+    save(); renderCartLines(); renderDeal(); renderDeliveryUI(); renderTotals(); renderCartBar(); toast('המבצע נוסף להזמנה', true);
   }
   function renderDeliveryUI() {
     const sub = subtotal(), d = calcDelivery(sub);
@@ -405,7 +405,7 @@
   function showSheet(sel) { hideSheets(); $(sel).hidden = false; $('#backdrop').hidden = false; document.body.style.overflow = 'hidden'; }
   function hideSheets() { $('#sheet-item').hidden = true; $('#sheet-cart').hidden = true; $('#backdrop').hidden = true; document.body.style.overflow = ''; }
   let toastT;
-  function toast(msg) { const el = $('#toast'); el.textContent = msg; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 1600); }
+  function toast(msg, ok) { const el = $('#toast'); el.textContent = msg; el.classList.toggle('ok', !!ok); el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 1600); }
 
   /* ---------------- אירועים ---------------- */
   document.addEventListener('click', e => {
