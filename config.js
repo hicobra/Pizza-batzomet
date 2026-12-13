@@ -159,7 +159,8 @@ const CONFIG = {
       title: "שתייה",
       icon: "🥤",
       type: "simple",
-      small: true, // רשת צפופה עם תמונות קטנות; "+" מוסיף ישר לסל
+      compact: true, // רשימה צפופה, "+" מוסיף ישר לסל
+      thumbs: true,  // תמונה עגולה קטנה בכל שורה
       items: [
         { id: "cola1l", name: "קולה 1 ליטר", price: 12 },
         { id: "zero1l", name: "זירו 1 ליטר", price: 12 },
