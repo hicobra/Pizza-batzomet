@@ -19,10 +19,10 @@ const shop = {
     ['תספורת וזקן', '100'],
     ['תספורת ילדים', '50'],
   ],
-  hours: [           // write a range as "09:00 עד 19:00", or "סגור"
-    ['ראשון עד חמישי', '09:00 עד 20:00'],
-    ['שישי וערבי חג', '08:00 עד 14:00'],
-    ['שבת', 'סגור'],
+  hours: [           // write a range as "09:00 עד 19:00", or "סגור"; last comes the weekdays it covers, 0 = Sunday
+    ['ראשון עד חמישי', '09:00 עד 20:00', [0, 1, 2, 3, 4]],
+    ['שישי וערבי חג', '08:00 עד 14:00', [5]],
+    ['שבת', 'סגור', [6]],
   ],
 };
 
@@ -66,8 +66,11 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const fill = (key, text) => `<span class="fill" data-fill="${key}">${text}</span>`;
 const or = (value, key, text) => (value ? esc(value) : fill(key, text));
 
-const waText = encodeURIComponent('היי, אשמח לקבוע תור');
-const waHref = `https://wa.me/${shop.whatsapp.replace(/\D/g, '')}?text=${waText}`;
+const waBase = 'היי, אשמח לקבוע תור';
+const waRoot = `https://wa.me/${shop.whatsapp.replace(/\D/g, '')}?text=`;
+const waHref = waRoot + encodeURIComponent(waBase);
+// what the lead says once the page can build the message (it needs script)
+const leadBuilder = 'בוחרים תספורת, יום ותמונה, וההודעה לוואטסאפ נכתבת לבד.';
 const mapsHref = shop.address
   ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([shop.name, shop.address].filter(Boolean).join(', '))}`
   : 'https://www.google.com/maps';
@@ -78,8 +81,8 @@ const description = `${shop.name || 'מספרה'}${shop.address ? ` ב${shop.add
 
 const priceRows = shop.prices.map(([what, price], i) =>
   `        <div class="row" data-reveal="side" style="--i:${i + 1}"><dt>${esc(what)}</dt><dd class="num">${price ? `${esc(price)}&nbsp;₪` : fill(`price-${i + 1}`, 'מחיר יתווסף')}</dd></div>`).join('\n');
-const hourRows = shop.hours.map(([days, when], i) =>
-  `          <div class="row" data-reveal="side" style="--i:${i + 1}"><dt>${esc(days)}</dt><dd class="num">${or(when, `hours-${i + 1}`, 'שעות יתווספו')}</dd></div>`).join('\n');
+const hourRows = shop.hours.map(([days, when, on = []], i) =>
+  `          <div class="row" data-days="${on.join(',')}" data-reveal="side" style="--i:${i + 1}"><dt>${esc(days)}</dt><dd class="num">${or(when, `hours-${i + 1}`, 'שעות יתווספו')}</dd></div>`).join('\n');
 const shots = [1, 2, 3, 4, 5, 6].map((n) => {
   const alt = photoAlts[n - 1] || `תספורת, תמונה ${n}`;
   return `        <li class="shot" data-reveal="up" style="--i:${(n - 1) % 3}"><figure data-slot="cut-${n}" data-alt="${esc(alt)}"><img src="photos/cut-${n}.jpg" width="800" height="1000" alt="${esc(alt)}" loading="lazy"></figure></li>`;
@@ -92,6 +95,91 @@ const igCell = igHandle ? `<a href="https://www.instagram.com/${encodeURICompone
 const slotScript = `<script>window.hallmarkSlots = (m) => { for (const [k, v] of Object.entries(m)) { const s = document.querySelector(\`[data-slot="\${k}"]\`); if (!s) continue; const im = new Image(); im.src = typeof v === 'string' ? v : v.src; im.alt = (typeof v === 'object' && v.alt) || s.dataset.alt || ''; s.querySelectorAll(':scope > img').forEach((o) => o.remove()); s.prepend(im); } };
 document.querySelectorAll('[data-slot] img').forEach((i) => { if (i.complete && !i.naturalWidth) i.remove(); else i.addEventListener('error', () => i.remove(), { once: true }); });
 (() => { const els = document.querySelectorAll('[data-reveal]'); if (!('IntersectionObserver' in window)) { els.forEach((e) => e.classList.add('is-in')); return; } const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { threshold: 0.12 }); els.forEach((e) => io.observe(e)); })();</script>`;
+
+
+// The message builder: a service, a day and a photo are tapped where they already sit on the page,
+// and every WhatsApp link carries the message they make. Without script the page is the plain one.
+const builderData = { base: waBase, wa: waRoot, lead: leadBuilder, hours: shop.hours.map(([, when, on = []]) => [when, on]) };
+const builderScript = `<script>(() => {
+  const D = ${JSON.stringify(builderData)};
+  const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  const names = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'], letters = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
+  const mins = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+  const byDay = Array(7).fill(null);
+  D.hours.forEach(([when, on]) => { const t = when.match(/\\d{1,2}:\\d{2}/g); if (t && t.length > 1) on.forEach((d) => { byDay[d] = t; }); });
+  const il = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Jerusalem' }));
+  const today = il.getDay(), now = il.getHours() * 60 + il.getMinutes();
+  const state = { service: '', day: null, photo: 0 };
+  const bar = $('[data-bar]'), msg = $('[data-bar-msg]'), links = $$('a[data-wa]');
+  const thumb = el('img', 'bar__thumb'); thumb.alt = ''; thumb.width = 40; thumb.height = 50;
+  if (!bar) return;
+  let away = false;
+
+  const lead = $('[data-lead]'); if (lead) lead.textContent = D.lead;
+
+  const nowEl = $('[data-now]');
+  if (nowEl && byDay.some(Boolean)) {
+    const h = byDay[today];
+    if (h && now >= mins(h[0]) && now < mins(h[1])) nowEl.textContent = 'פתוח עכשיו, עד ' + h[1];
+    else if (h && now < mins(h[0])) nowEl.textContent = 'סגור עכשיו, נפתח היום ב-' + h[0];
+    else { let k = 1; while (!byDay[(today + k) % 7]) k++; const d = (today + k) % 7; nowEl.textContent = 'סגור עכשיו, נפתח ' + (k === 1 ? 'מחר' : 'ביום ' + names[d]) + ' ב-' + byDay[d][0]; }
+    nowEl.hidden = false;
+  }
+
+  $$('.price-rows .row').forEach((row) => {
+    const dt = $('dt', row); if (!dt || $('.fill', dt)) return;
+    const name = dt.textContent.trim(), b = el('button', 'pick', name);
+    b.type = 'button'; b.setAttribute('aria-pressed', 'false'); row.dataset.service = name;
+    dt.textContent = ''; dt.append(b);
+    b.addEventListener('click', () => { state.service = state.service === name ? '' : name; render(); });
+  });
+
+  $$('.shot').forEach((li, i) => {
+    const img = $('img', li); if (!img) return;
+    const n = i + 1, b = el('button', 'shot__pick'), tag = el('span', 'shot__tag', 'אני רוצה כזה');
+    b.type = 'button'; b.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-label', 'אני רוצה כזה, תמונה ' + n); b.append(tag);
+    li.dataset.photo = n; li.append(b);
+    img.addEventListener('error', () => { b.remove(); if (state.photo === n) { state.photo = 0; render(); } }, { once: true });
+    b.addEventListener('click', () => { state.photo = state.photo === n ? 0 : n; render(); });
+  });
+
+  const hoursBox = $('.visit__hours');
+  if (hoursBox && byDay.some(Boolean)) {
+    const week = el('div', 'week'), label = el('p', 'week__label', 'באיזה יום נוח לך?'), days = el('div', 'week__days');
+    label.id = 'week-l'; days.setAttribute('role', 'group'); days.setAttribute('aria-labelledby', 'week-l');
+    for (let k = 0; k < 7; k++) {
+      const d = (today + k) % 7, open = byDay[d] && (k > 0 || now < mins(byDay[d][1]));
+      const b = el('button', 'day', k === 0 ? 'היום' : k === 1 ? 'מחר' : letters[d]);
+      b.type = 'button'; b.dataset.k = k; b.disabled = !open; b.setAttribute('aria-pressed', 'false');
+      b.setAttribute('aria-label', (k === 0 ? 'היום, ' : k === 1 ? 'מחר, ' : '') + 'יום ' + names[d] + (open ? ', ' + byDay[d][0] + ' עד ' + byDay[d][1] : ', סגור'));
+      b.addEventListener('click', () => { state.day = state.day && state.day.k === k ? null : { k, phrase: k === 0 ? 'היום' : k === 1 ? 'מחר' : 'ביום ' + names[d] }; render(); });
+      days.append(b);
+    }
+    week.append(label, days); hoursBox.append(week);
+  }
+
+  function render() {
+    const core = D.base + (state.service ? ' ל' + state.service : '') + (state.day ? ' ' + state.day.phrase : '');
+    const full = core + (state.photo ? '. כמו בתמונה הזאת: ' + new URL('photos/cut-' + state.photo + '.jpg', location.href).href : '');
+    links.forEach((a) => { a.href = D.wa + encodeURIComponent(full); });
+    msg.textContent = core + (state.photo ? ', כמו בתמונה' : '');
+    if (state.photo) { thumb.src = 'photos/cut-' + state.photo + '.jpg'; msg.before(thumb); } else thumb.remove();
+    $$('.price-rows .row').forEach((r) => { const on = !!state.service && r.dataset.service === state.service; r.classList.toggle('is-picked', on); const b = $('.pick', r); if (b) b.setAttribute('aria-pressed', on); });
+    $$('.shot').forEach((li) => { const on = !!state.photo && Number(li.dataset.photo) === state.photo; li.classList.toggle('is-picked', on); const b = $('.shot__pick', li); if (b) { b.setAttribute('aria-pressed', on); $('.shot__tag', b).textContent = on ? 'נבחרה להודעה' : 'אני רוצה כזה'; } });
+    $$('.day').forEach((b) => b.setAttribute('aria-pressed', !!state.day && Number(b.dataset.k) === state.day.k));
+    show();
+  }
+  function show() {
+    const up = away || !!(state.service || state.day || state.photo);
+    bar.classList.toggle('is-up', up); bar.inert = !up;
+    document.documentElement.classList.toggle('has-bar', up);
+  }
+  bar.hidden = false; bar.inert = true;
+  const heroBtn = $('.hero .btn');
+  if (heroBtn && 'IntersectionObserver' in window) new IntersectionObserver(([e]) => { away = !e.isIntersecting; show(); }).observe(heroBtn);
+  else { away = true; show(); }
+})();</script>`;
 
 const page = (st) => `<!doctype html>
 <html lang="he" dir="rtl">
@@ -113,8 +201,8 @@ ${st.fonts.map((f) => `<link rel="stylesheet" href="${f.replace(/&/g, '&amp;')}"
   <section class="hero" aria-labelledby="name-h">
     <div class="container hero__in">
       <h1 id="name-h" data-reveal="side">${or(shop.name, 'name', 'שם המספרה')}</h1>
-      <p class="lead" data-reveal="side" style="--i:2">${esc(shop.line)}</p>
-      <p class="hero__act" data-reveal="side" style="--i:4"><a class="btn" href="${waHref}"${waMark} target="_blank" rel="noopener">לקביעת תור בוואטסאפ</a></p>
+      <p class="lead" data-lead data-reveal="side" style="--i:2">${esc(shop.line)}</p>
+      <p class="hero__act" data-reveal="side" style="--i:4"><a class="btn" data-wa href="${waHref}"${waMark} target="_blank" rel="noopener">לקביעת תור בוואטסאפ</a> <span class="now" data-now hidden></span></p>
     </div>
   </section>
 
@@ -159,13 +247,21 @@ ${hourRows}
     <p class="foot__name" data-reveal="side">${or(shop.name, 'name-foot', 'שם המספרה')}</p>
     <dl class="foot__rows" data-reveal="up" style="--i:1">
       <div class="row"><dt>טלפון</dt><dd>${phoneCell}</dd></div>
-      <div class="row"><dt>וואטסאפ</dt><dd><a href="${waHref}"${waMark} target="_blank" rel="noopener">שליחת הודעה</a></dd></div>
+      <div class="row"><dt>וואטסאפ</dt><dd><a data-wa href="${waHref}"${waMark} target="_blank" rel="noopener">שליחת הודעה</a></dd></div>
       <div class="row"><dt>אינסטגרם</dt><dd>${igCell}</dd></div>
     </dl>
   </div>
 </footer>
 
+<aside class="bar" data-bar aria-label="הודעת הוואטסאפ שלך" hidden>
+  <div class="container bar__in">
+    <p class="bar__msg" data-bar-msg aria-live="polite">${esc(waBase)}</p>
+    <a class="btn bar__btn" data-wa href="${waHref}"${waMark} target="_blank" rel="noopener">שליחה<span class="bar__long"> בוואטסאפ</span></a>
+  </div>
+</aside>
+
 ${slotScript}
+${builderScript}
 </body>
 </html>
 `;

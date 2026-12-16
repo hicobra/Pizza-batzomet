@@ -96,3 +96,54 @@ h1 .fill, .foot__name .fill { display: inline-block; padding: var(--space-sm) va
   .shots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .price-rows { padding: var(--space-xs) var(--space-lg); }
 }
+
+/* the message builder: a service, a day and a photo are tapped where they already sit, and the bar holds the WhatsApp message they make */
+.hero__act { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-md) var(--space-lg); }
+.price-rows .row { position: relative; }
+.price-rows .row:has(.pick) { align-items: center; padding-block: var(--space-sm); }
+.pick { display: inline-flex; align-items: center; gap: var(--space-sm); min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-transform: inherit; letter-spacing: inherit; text-align: start; cursor: pointer; }
+.pick::after { content: ""; position: absolute; inset: 0; }
+.pick::before { content: ""; flex: none; inline-size: 0.62em; block-size: 0.62em; box-sizing: border-box; transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out); }
+.shot { position: relative; }
+.shot__pick { position: absolute; inset-inline: var(--shot-pad, 0); bottom: var(--shot-pad, 0); z-index: 2; display: flex; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.shot__pick::after { content: ""; position: absolute; inset-inline: 0; bottom: 0; aspect-ratio: 4 / 5; }
+.shot__tag { flex: 1; display: flex; align-items: center; padding: var(--space-xs) var(--space-sm); font-size: var(--text-sm); line-height: 1.4; text-align: start; transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out); }
+.week { margin-top: var(--space-xl); }
+.week__label { margin: 0 0 var(--space-sm); }
+.week__days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--space-xs); max-width: 30rem; }
+.day { min-height: 52px; padding: 0; font: inherit; font-size: var(--text-sm); cursor: pointer; transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out); }
+.day:disabled { cursor: not-allowed; text-decoration: line-through; }
+.bar { position: fixed; inset-inline: 0; bottom: 0; z-index: var(--z-sticky); translate: 0 110%; visibility: hidden; transition: translate var(--dur-long) var(--ease-out), visibility 0s linear var(--dur-long); }
+.bar.is-up { translate: none; visibility: visible; transition-delay: 0s; }
+.bar__in { display: flex; align-items: center; gap: var(--space-md); padding-block: var(--space-sm) max(var(--space-sm), env(safe-area-inset-bottom)); }
+.bar__thumb { flex: none; inline-size: 40px; block-size: 50px; object-fit: cover; }
+.bar__thumb[hidden] { display: none; }
+.bar__msg { flex: 1; min-width: 0; margin: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; font-size: var(--text-sm); line-height: 1.35; }
+.bar__btn { flex: none; min-height: 48px; padding-inline: var(--space-lg); }
+.bar__long { display: none; }
+.has-bar .foot { padding-bottom: calc(var(--space-2xl) + 5.5rem); }
+@media (min-width: 40rem) { .bar__long { display: inline; white-space: pre; } .bar__msg { font-size: var(--text-lg); } }
+@media (prefers-reduced-motion: reduce) { .bar { transition: none; } }
+
+/* Formwork's hand: a square that takes the orange, a hard shadow under the chosen frame, the message on an ink band */
+.now { font: 500 var(--text-md)/1.4 var(--font-outlier); color: var(--color-plate-ink); }
+.pick::before { border: 3px solid var(--color-ink); }
+@media (hover: hover) { .pick:hover::before { background: color-mix(in oklab, var(--color-accent) 45%, transparent); } }
+.row.is-picked .pick::before { background: var(--color-accent); }
+.row.is-picked dd { text-decoration: underline; text-decoration-color: var(--color-accent); text-decoration-thickness: 4px; text-underline-offset: 0.2em; }
+.shot { transition: box-shadow var(--dur-short) var(--ease-out); }
+.shot__tag { background: var(--color-plate); color: var(--color-ink); border: 2px solid var(--color-ink); font: 500 var(--text-sm)/1.4 var(--font-body); }
+@media (hover: hover) { .shot__pick:hover .shot__tag { background: color-mix(in oklab, var(--color-accent) 45%, var(--color-plate)); } }
+.shot.is-picked { box-shadow: var(--shadow-card); }
+.shot.is-picked .shot__tag { background: var(--color-accent); color: var(--color-accent-ink); }
+.week__label { font-weight: 500; color: var(--color-ink); }
+.day { border: 2px solid var(--color-ink); background: var(--color-plate); color: var(--color-ink); font-weight: 500; }
+@media (hover: hover) { .day:hover:not(:disabled) { background: color-mix(in oklab, var(--color-accent) 45%, var(--color-plate)); } }
+.day[aria-pressed="true"], .day[aria-pressed="true"]:hover { background: var(--color-accent); color: var(--color-accent-ink); box-shadow: 3px 3px 0 var(--color-ink); }
+.day:disabled { border-color: var(--color-rule); background: transparent; color: var(--color-muted); }
+.bar { background: var(--color-ink); color: var(--color-plate-ink); border-top: var(--rule-bar) solid var(--color-accent); }
+.bar__msg { font-weight: 500; }
+.bar__btn { font-size: var(--text-lg); box-shadow: none; }
+.bar__btn:active { translate: none; }
+.bar :focus-visible { outline-color: var(--color-accent); }
+.bar__thumb { outline: 2px solid var(--color-plate-ink); filter: saturate(0) contrast(1.35) brightness(1.08); }
