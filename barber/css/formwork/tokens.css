@@ -22,5 +22,6 @@
   --radius-card: 0; --radius-pill: 0; --rule-hair: 1px; --rule-bar: 3px;
   --shadow-card: 6px 6px 0 var(--color-ink);
   --text-poster: clamp(4.5rem, 9vw + 1rem, 9rem);
+  --reveal-x: 72px; --reveal-x-name: 160px; --reveal-y: 56px; --dur-reveal: 520ms; --reveal-step: 70ms;
   --tracking-display: -0.005em; --display-weight: 700;
 }

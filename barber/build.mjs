@@ -66,18 +66,19 @@ const title = shop.name ? `${shop.name}, קביעת תור בוואטסאפ` : '
 const description = `${shop.name || 'מספרה'}${shop.address ? ` ב${shop.address}` : ''}: מחירים, שעות פתיחה, כתובת וקביעת תור בוואטסאפ.`;
 
 const priceRows = shop.prices.map(([what, price], i) =>
-  `        <div class="row"><dt>${esc(what)}</dt><dd class="num">${price ? `${esc(price)}&nbsp;₪` : fill(`price-${i + 1}`, 'מחיר יתווסף')}</dd></div>`).join('\n');
+  `        <div class="row" data-reveal="side" style="--i:${i + 1}"><dt>${esc(what)}</dt><dd class="num">${price ? `${esc(price)}&nbsp;₪` : fill(`price-${i + 1}`, 'מחיר יתווסף')}</dd></div>`).join('\n');
 const hourRows = shop.hours.map(([days, when], i) =>
-  `          <div class="row"><dt>${esc(days)}</dt><dd class="num">${or(when, `hours-${i + 1}`, 'שעות יתווספו')}</dd></div>`).join('\n');
+  `          <div class="row" data-reveal="side" style="--i:${i + 1}"><dt>${esc(days)}</dt><dd class="num">${or(when, `hours-${i + 1}`, 'שעות יתווספו')}</dd></div>`).join('\n');
 const shots = [1, 2, 3, 4, 5, 6].map((n) =>
-  `        <li class="shot"><figure data-slot="cut-${n}" data-alt="תספורת שנעשתה במספרה, תמונה ${n}"><img src="photos/cut-${n}.jpg" width="800" height="1000" alt="תספורת שנעשתה במספרה, תמונה ${n}" loading="lazy"></figure></li>`).join('\n');
+  `        <li class="shot" data-reveal="up" style="--i:${(n - 1) % 3}"><figure data-slot="cut-${n}" data-alt="תספורת שנעשתה במספרה, תמונה ${n}"><img src="photos/cut-${n}.jpg" width="800" height="1000" alt="תספורת שנעשתה במספרה, תמונה ${n}" loading="lazy"></figure></li>`).join('\n');
 
 const phoneCell = shop.phone ? `<a href="tel:${shop.phone.replace(/[^\d+]/g, '')}" dir="ltr">${esc(shop.phone)}</a>` : fill('phone', 'מספר יתווסף');
 const igHandle = shop.instagram.replace(/^@/, '');
 const igCell = igHandle ? `<a href="https://www.instagram.com/${encodeURIComponent(igHandle)}/" target="_blank" rel="noopener" dir="ltr">@${esc(igHandle)}</a>` : fill('instagram', 'שם משתמש יתווסף');
 
 const slotScript = `<script>window.hallmarkSlots = (m) => { for (const [k, v] of Object.entries(m)) { const s = document.querySelector(\`[data-slot="\${k}"]\`); if (!s) continue; const im = new Image(); im.src = typeof v === 'string' ? v : v.src; im.alt = (typeof v === 'object' && v.alt) || s.dataset.alt || ''; s.querySelectorAll(':scope > img').forEach((o) => o.remove()); s.prepend(im); } };
-document.querySelectorAll('[data-slot] img').forEach((i) => { if (i.complete && !i.naturalWidth) i.remove(); else i.addEventListener('error', () => i.remove(), { once: true }); });</script>`;
+document.querySelectorAll('[data-slot] img').forEach((i) => { if (i.complete && !i.naturalWidth) i.remove(); else i.addEventListener('error', () => i.remove(), { once: true }); });
+(() => { const els = document.querySelectorAll('[data-reveal]'); if (!('IntersectionObserver' in window)) { els.forEach((e) => e.classList.add('is-in')); return; } const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { threshold: 0.12 }); els.forEach((e) => io.observe(e)); })();</script>`;
 
 const page = (st) => `<!doctype html>
 <html lang="he" dir="rtl">
@@ -90,6 +91,7 @@ const page = (st) => `<!doctype html>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 ${st.fonts.map((f) => `<link rel="stylesheet" href="${f.replace(/&/g, '&amp;')}">`).join('\n')}
 <link rel="stylesheet" href="css/${st.slug}/page.css">
+<script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
 <a class="skip" href="#main">דילוג לתוכן</a>
@@ -97,16 +99,16 @@ ${st.fonts.map((f) => `<link rel="stylesheet" href="${f.replace(/&/g, '&amp;')}"
 <main id="main">
   <section class="hero" aria-labelledby="name-h">
     <div class="container hero__in">
-      <h1 id="name-h">${or(shop.name, 'name', 'שם המספרה')}</h1>
-      <p class="lead">${esc(shop.line)}</p>
-      <p class="hero__act"><a class="btn" href="${waHref}"${waMark} target="_blank" rel="noopener">לקביעת תור בוואטסאפ</a></p>
+      <h1 id="name-h" data-reveal="side">${or(shop.name, 'name', 'שם המספרה')}</h1>
+      <p class="lead" data-reveal="side" style="--i:2">${esc(shop.line)}</p>
+      <p class="hero__act" data-reveal="side" style="--i:4"><a class="btn" href="${waHref}"${waMark} target="_blank" rel="noopener">לקביעת תור בוואטסאפ</a></p>
     </div>
   </section>
 
   <section class="prices" id="prices" aria-labelledby="prices-h">
     <div class="container prices__in">
-      <h2 id="prices-h">שירותים ומחירים</h2>
-      <dl class="rows price-rows">
+      <h2 id="prices-h" data-reveal="side">שירותים ומחירים</h2>
+      <dl class="rows price-rows" data-reveal="up">
 ${priceRows}
       </dl>
     </div>
@@ -114,7 +116,7 @@ ${priceRows}
 
   <section class="gallery" id="gallery" aria-labelledby="gallery-h">
     <div class="container gallery__in">
-      <h2 id="gallery-h">תספורות שעשינו</h2>
+      <h2 id="gallery-h" data-reveal="side">תספורות שעשינו</h2>
       <ul class="shots">
 ${shots}
       </ul>
@@ -123,14 +125,14 @@ ${shots}
 
   <section class="visit" id="visit" aria-labelledby="visit-h">
     <div class="container visit__in">
-      <h2 id="visit-h">שעות ומיקום</h2>
-      <div class="visit__hours">
+      <h2 id="visit-h" data-reveal="side">שעות ומיקום</h2>
+      <div class="visit__hours" data-reveal="up">
         <h3>שעות פתיחה</h3>
         <dl class="rows hour-rows">
 ${hourRows}
         </dl>
       </div>
-      <div class="visit__place">
+      <div class="visit__place" data-reveal="up" style="--i:2">
         <h3>כתובת</h3>
         <address>${or(shop.address, 'address', 'כתובת תתווסף')}</address>
         <p><a class="link" href="${esc(mapsHref)}"${mapsMark} target="_blank" rel="noopener">פתיחה ב-Google Maps</a></p>
@@ -141,8 +143,8 @@ ${hourRows}
 
 <footer class="foot">
   <div class="container foot__in">
-    <p class="foot__name">${or(shop.name, 'name-foot', 'שם המספרה')}</p>
-    <dl class="foot__rows">
+    <p class="foot__name" data-reveal="side">${or(shop.name, 'name-foot', 'שם המספרה')}</p>
+    <dl class="foot__rows" data-reveal="up" style="--i:1">
       <div class="row"><dt>טלפון</dt><dd>${phoneCell}</dd></div>
       <div class="row"><dt>וואטסאפ</dt><dd><a href="${waHref}"${waMark} target="_blank" rel="noopener">שליחת הודעה</a></dd></div>
       <div class="row"><dt>אינסטגרם</dt><dd>${igCell}</dd></div>

@@ -1,5 +1,5 @@
 /* Hallmark · shape: Portfolio Grid, cut to the five sections the brief fixes · genre: editorial · theme: Formwork (deal 2/3, seed simple-one-page-barber-shop-be8a·6d8ff7b7·2026-12-16·r0) · job: book · draw: 155d1d, its shape and sections swapped for the brief's fixed list
- * hero: Banner · nav: none, the hero is the top of the page · footer: statement · imagery: six slots for the barber's own photographs, no library · signature: the shop's name cast in poster capitals on the one ink band · formwork: cast
+ * hero: Banner · nav: none, the hero is the top of the page · footer: statement · imagery: six slots for the barber's own photographs, no library · motion: one staggered slide-in on scroll, by request · signature: the shop's name cast in poster capitals on the one ink band · formwork: cast
  * axes: mid/display-condensed/warm · posture: restrained · contrast: pass · fold: pass · finish-review: subagent, 5 findings, 3 resolved 1 partial 1 left as advised, gap none · v2.0.0 */
 /* Hallmark · pre-emit critique: P3 H5 E4 S3 R4 V4 · weakest: S, the shop's name, prices and hours are not known yet so the weight sits on the poster name and the price plate; the theme's figure plate was left out because the brief gives no number */
 /* Hallmark · waive 81 · six slots named cut-1 to cut-6 that read photos/cut-1.jpg to cut-6.jpg · the gallery waits for the barber's own haircut photographs and stock photographs are ruled out by the brief */
@@ -81,6 +81,15 @@ h1 .fill, .foot__name .fill { display: inline-block; padding: var(--space-sm) va
 .foot__rows dd { font: 500 var(--text-md)/1.5 var(--font-body); }
 
 @media (min-width: 60rem) { .prices h2 { margin-top: calc(-1 * var(--space-md)); } }
+/* the slide-in: asked for by the owner of the brief; everything stays visible without script and under reduced motion */
+.js [data-reveal] { opacity: 0; transition: opacity var(--dur-reveal) var(--ease-out), translate var(--dur-reveal) var(--ease-out), scale var(--dur-reveal) var(--ease-out); transition-delay: calc(var(--i, 0) * var(--reveal-step)); }
+.js [data-reveal="side"] { translate: var(--reveal-x) 0; }
+.js [data-reveal="up"] { translate: 0 var(--reveal-y); }
+.js h1[data-reveal] { translate: var(--reveal-x-name) 0; }
+.js .shot[data-reveal] { scale: 0.94; }
+.js [data-reveal].is-in { opacity: 1; translate: none; scale: none; }
+@media (prefers-reduced-motion: reduce) { .js [data-reveal] { opacity: 1; translate: none; scale: none; transition: none; } }
+
 @media (max-width: 60rem) {
   .prices h2, .price-rows, .visit__hours, .visit__place, .foot__name, .foot__rows { grid-column: 1 / -1; }
 }
