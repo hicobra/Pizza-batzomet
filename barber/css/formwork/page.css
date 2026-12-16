@@ -1,8 +1,7 @@
 /* Hallmark · shape: Portfolio Grid, cut to the five sections the brief fixes · genre: editorial · theme: Formwork (deal 2/3, seed simple-one-page-barber-shop-be8a·6d8ff7b7·2026-12-16·r0) · job: book · draw: 155d1d, its shape and sections swapped for the brief's fixed list
- * hero: Banner · nav: none, the hero is the top of the page · footer: statement · imagery: six slots for the barber's own photographs, no library · motion: one staggered slide-in on scroll, by request · signature: the shop's name cast in poster capitals on the one ink band · formwork: cast
+ * hero: Banner · nav: none, the hero is the top of the page · footer: statement · imagery: six slots holding sample haircut photographs from Wikimedia Commons, credited in the footer, until the barber's own replace them · motion: one staggered slide-in on scroll, by request · signature: the shop's name cast in poster capitals on the one ink band · formwork: cast
  * axes: mid/display-condensed/warm · posture: restrained · contrast: pass · fold: pass · finish-review: subagent, 5 findings, 3 resolved 1 partial 1 left as advised, gap none · v2.0.0 */
 /* Hallmark · pre-emit critique: P3 H5 E4 S3 R4 V4 · weakest: S, the shop's name, prices and hours are not known yet so the weight sits on the poster name and the price plate; the theme's figure plate was left out because the brief gives no number */
-/* Hallmark · waive 81 · six slots named cut-1 to cut-6 that read photos/cut-1.jpg to cut-6.jpg · the gallery waits for the barber's own haircut photographs and stock photographs are ruled out by the brief */
 @import url("./tokens.css");
 @import url("./base.css");
 
@@ -79,6 +78,9 @@ h1 .fill, .foot__name .fill { display: inline-block; padding: var(--space-sm) va
 .foot__rows { grid-column: 9 / -1; border-top: var(--rule-bar) solid var(--color-ink); }
 .foot__rows dt { font-size: var(--text-sm); color: var(--color-ink-2); }
 .foot__rows dd { font: 500 var(--text-md)/1.5 var(--font-body); }
+.foot__credits { grid-column: 1 / -1; font-size: var(--text-sm); color: var(--color-ink-2); }
+.foot__credits a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
+.foot__credits a:hover { color: var(--color-ink); }
 
 @media (min-width: 60rem) { .prices h2 { margin-top: calc(-1 * var(--space-md)); } }
 /* the slide-in: asked for by the owner of the brief; everything stays visible without script and under reduced motion */

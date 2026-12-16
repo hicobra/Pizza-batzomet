@@ -1,8 +1,7 @@
 /* Hallmark · shape: Portfolio Grid, cut to the five sections the brief fixes · genre: editorial · theme: Atelier (deal 1/3, seed simple-one-page-barber-shop-be8a·6d8ff7b7·2026-12-16·r0) · job: book · draw: 0dc12e, its shape and sections swapped for the brief's fixed list
- * hero: Banner · nav: none, the hero is the top of the page · footer: statement · imagery: six slots for the barber's own photographs, no library · motion: one staggered slide-in on scroll, by request · signature: the price list pressed on a cotton card
+ * hero: Banner · nav: none, the hero is the top of the page · footer: statement · imagery: six slots holding sample haircut photographs from Wikimedia Commons, credited in the footer, until the barber's own replace them · motion: one staggered slide-in on scroll, by request · signature: the price list pressed on a cotton card
  * axes: light/roman-serif/cool · posture: restrained · contrast: pass · fold: pass · finish-review: subagent, 4 findings, 4 resolved, gap none · v2.0.0 */
 /* Hallmark · pre-emit critique: P3 H4 E4 S3 R5 V4 · weakest: S, the shop's name, prices and hours are not known yet so the page speaks through its price card and its own section heads; the theme's moving air and sample strips were cut to keep the page still */
-/* Hallmark · waive 81 · six slots named cut-1 to cut-6 that read photos/cut-1.jpg to cut-6.jpg · the barber drops his own haircut photographs into the gallery later and the brief forbids stock photographs */
 @import url("./tokens.css");
 @import url("./base.css");
 
@@ -78,6 +77,9 @@ h1 .fill, .foot__name .fill { display: inline-block; padding: var(--space-sm) va
 .foot__name { grid-column: 1 / span 7; font: var(--display-weight) var(--text-display-s)/1.05 var(--font-display); font-synthesis: none; letter-spacing: var(--tracking-display); color: var(--color-ink); overflow-wrap: break-word; min-width: 0; }
 .foot__rows { grid-column: 9 / -1; border-top: var(--rule-head) solid var(--color-ink); }
 .foot__rows dt { font-size: var(--text-sm); color: var(--color-muted); }
+.foot__credits { grid-column: 1 / -1; font-size: var(--text-sm); color: var(--color-muted); }
+.foot__credits a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
+.foot__credits a:hover { color: var(--color-ink); }
 
 /* the slide-in: asked for by the owner of the brief; everything stays visible without script and under reduced motion */
 .js [data-reveal] { opacity: 0; transition: opacity var(--dur-reveal) var(--ease-out), translate var(--dur-reveal) var(--ease-out), scale var(--dur-reveal) var(--ease-out); transition-delay: calc(var(--i, 0) * var(--reveal-step)); }

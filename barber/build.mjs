@@ -26,6 +26,21 @@ const shop = {
   ],
 };
 
+// The six gallery photos live in photos/cut-1.jpg to cut-6.jpg (4:5, 800 x 1000).
+// The ones there now are SAMPLE photos from Wikimedia Commons, see photos/CREDITS.txt.
+// When the barber sends his own, replace the files, describe each in alts, and set credit to ''.
+const gallery = {
+  alts: [
+    'פייד בינוני עם קו מצח חד, מבט מהצד',
+    'פייד נמוך בצדדים ושיער קצר למעלה, מבט מאחור',
+    'תספורת קצרה עם פייד, מבט מהצד',
+    'פייד בינוני ושיער גלי קצר, מבט מהצד',
+    'תספורת קצרה עם פייד בעורף, מבט מאחור',
+    'פייד גבוה, מבט מלפנים',
+  ],
+  credit: 'תצלומי הגלריה הם תמונות לדוגמה מוויקישיתוף: <a href="https://commons.wikimedia.org/wiki/File:Mid-fade_04.jpg" target="_blank" rel="noopener">Classic Barbers</a> (CC0) ו-<a href="https://commons.wikimedia.org/wiki/File:Fade_Hair_Cut.jpg" target="_blank" rel="noopener">Truth678</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.he" target="_blank" rel="noopener">CC BY-SA 4.0</a>, התמונה נחתכה).',
+};
+
 const styles = [
   {
     file: 'style-1.html', slug: 'atelier', theme: 'Atelier',
@@ -69,8 +84,11 @@ const priceRows = shop.prices.map(([what, price], i) =>
   `        <div class="row" data-reveal="side" style="--i:${i + 1}"><dt>${esc(what)}</dt><dd class="num">${price ? `${esc(price)}&nbsp;₪` : fill(`price-${i + 1}`, 'מחיר יתווסף')}</dd></div>`).join('\n');
 const hourRows = shop.hours.map(([days, when], i) =>
   `          <div class="row" data-reveal="side" style="--i:${i + 1}"><dt>${esc(days)}</dt><dd class="num">${or(when, `hours-${i + 1}`, 'שעות יתווספו')}</dd></div>`).join('\n');
-const shots = [1, 2, 3, 4, 5, 6].map((n) =>
-  `        <li class="shot" data-reveal="up" style="--i:${(n - 1) % 3}"><figure data-slot="cut-${n}" data-alt="תספורת שנעשתה במספרה, תמונה ${n}"><img src="photos/cut-${n}.jpg" width="800" height="1000" alt="תספורת שנעשתה במספרה, תמונה ${n}" loading="lazy"></figure></li>`).join('\n');
+const shots = [1, 2, 3, 4, 5, 6].map((n) => {
+  const alt = gallery.alts[n - 1] || `תספורת, תמונה ${n}`;
+  return `        <li class="shot" data-reveal="up" style="--i:${(n - 1) % 3}"><figure data-slot="cut-${n}" data-alt="${esc(alt)}"><img src="photos/cut-${n}.jpg" width="800" height="1000" alt="${esc(alt)}" loading="lazy"></figure></li>`;
+}).join('\n');
+const creditLine = gallery.credit ? `\n    <p class="foot__credits" data-credits>${gallery.credit}</p>` : '';
 
 const phoneCell = shop.phone ? `<a href="tel:${shop.phone.replace(/[^\d+]/g, '')}" dir="ltr">${esc(shop.phone)}</a>` : fill('phone', 'מספר יתווסף');
 const igHandle = shop.instagram.replace(/^@/, '');
@@ -148,7 +166,7 @@ ${hourRows}
       <div class="row"><dt>טלפון</dt><dd>${phoneCell}</dd></div>
       <div class="row"><dt>וואטסאפ</dt><dd><a href="${waHref}"${waMark} target="_blank" rel="noopener">שליחת הודעה</a></dd></div>
       <div class="row"><dt>אינסטגרם</dt><dd>${igCell}</dd></div>
-    </dl>
+    </dl>${creditLine}
   </div>
 </footer>
 
