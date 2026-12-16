@@ -137,7 +137,6 @@ const builderScript = `<script>(() => {
   const bar = $('[data-bar]'), msg = $('[data-bar-msg]'), links = $$('a[data-wa]');
   const thumb = el('img', 'bar__thumb'); thumb.alt = ''; thumb.width = 40; thumb.height = 50;
   if (!bar) return;
-  let away = false;
 
   const lead = $('[data-lead]'); if (lead) lead.textContent = D.lead;
 
@@ -218,14 +217,11 @@ const builderScript = `<script>(() => {
     show();
   }
   function show() {
-    const up = away || !!(state.service || state.day || state.photo);
+    const up = !!(state.service || state.day || state.photo);
     bar.classList.toggle('is-up', up); bar.inert = !up;
     document.documentElement.classList.toggle('has-bar', up);
   }
   bar.hidden = false; bar.inert = true;
-  const heroBtn = $('.hero .btn');
-  if (heroBtn && 'IntersectionObserver' in window) new IntersectionObserver(([e]) => { away = !e.isIntersecting; show(); }).observe(heroBtn);
-  else { away = true; show(); }
 })();</script>`;
 
 const page = (st) => `<!doctype html>
