@@ -1,6 +1,6 @@
 /* Hallmark · shape: Portfolio Grid, cut to the five sections the brief fixes · genre: editorial · theme: Vellum (deal 3/3, seed simple-one-page-barber-shop-be8a·6d8ff7b7·2026-12-16·r0) · job: book · draw: 73d97e, its shape and sections swapped for the brief's fixed list
  * hero: Banner · nav: none, the hero is the top of the page · footer: colophon block · imagery: six slots for the barber's own photographs, no library · signature: the price list ruled as a day book under a double rule · vellum: parchment
- * axes: light/blackletter/cool · posture: committed · contrast: pass · fold: pass · v2.0.0 */
+ * axes: light/blackletter/cool · posture: committed · contrast: pass · fold: pass · finish-review: subagent, 5 findings, 5 resolved, gap the gothic display face has no Hebrew so Suez One carries the heads · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S3 R4 V4 · weakest: S, the shop's name, prices and hours are not known yet so the page leans on the day book and the ultramarine band for hours; the hover wash on ledger rows was cut because the rows are not links */
 /* Hallmark · waive 81 · six slots named cut-1 to cut-6 that read photos/cut-1.jpg to cut-6.jpg · the brief asks for neutral frames until the barber adds photographs of his own cuts, with no stock pictures standing in */
 @import url("./tokens.css");
@@ -19,8 +19,14 @@ h1 .fill, .foot__name .fill { display: inline-block; padding: var(--space-sm) va
 /* the top: the fibre band over a double rule */
 .hero { position: relative; isolation: isolate; background: var(--color-paper-2); border-bottom: var(--rule-double) double var(--color-ink); }
 .hero::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background-image: var(--fibre-img); opacity: var(--fibre); mix-blend-mode: multiply; }
-.hero__in { display: grid; justify-items: start; gap: var(--space-lg); padding-block: var(--section-gap-s) var(--space-3xl); }
+.hero__in { display: grid; justify-items: start; gap: var(--space-lg); padding-block: var(--section-gap-s) calc(var(--section-gap-s) * 1.25); }
 .hero__act { margin-top: var(--space-md); }
+@media (min-width: 60rem) {
+  .hero__in { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: var(--space-2xl); row-gap: var(--space-lg); align-items: end; }
+  .hero h1 { grid-row: 1 / span 2; align-self: center; }
+  .hero .lead, .hero__act { grid-column: 2; }
+  .hero__act { margin-top: 0; }
+}
 
 .btn { display: inline-flex; align-items: center; min-height: 52px; padding: 0 var(--space-lg); border: var(--rule-hair) solid var(--color-accent); border-radius: var(--radius-card); background: var(--color-accent); color: var(--color-accent-ink); font: 500 var(--text-lead)/1 var(--font-body); white-space: nowrap; text-decoration: none; cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out); }
 .btn:hover, .btn:active { background: var(--color-accent-deep); border-color: var(--color-accent-deep); }
@@ -36,7 +42,7 @@ h1 .fill, .foot__name .fill { display: inline-block; padding: var(--space-sm) va
 /* services and prices: the day book */
 .prices { padding-top: var(--section-gap-s); }
 .prices__in { display: grid; gap: var(--space-xl); }
-.price-rows { counter-reset: entry; border-top: var(--rule-double) double var(--color-ink); border-bottom: var(--rule-hair) solid var(--color-ink); }
+.price-rows { counter-reset: entry; border-top: var(--rule-double) double var(--color-ink); border-bottom: var(--rule-hair) solid var(--color-rule); }
 .price-rows .row { counter-increment: entry; display: grid; grid-template-columns: var(--space-2xl) minmax(0, 1fr) auto; column-gap: var(--space-md); padding-block: var(--space-lg); }
 .price-rows .row::before { content: counter(entry); font: 400 var(--text-2xl)/1 var(--font-outlier); font-variant-numeric: tabular-nums; color: var(--color-accent); }
 .price-rows dt { font: 600 var(--text-title)/1.2 var(--font-body); }
@@ -62,6 +68,7 @@ h1 .fill, .foot__name .fill { display: inline-block; padding: var(--space-sm) va
 .visit__place { grid-column: 9 / -1; }
 .visit h3 { margin-bottom: var(--space-md); }
 .hour-rows { border-top: var(--rule-double) double var(--color-accent-ink); }
+.hour-rows dt { font-size: var(--text-lg); }
 .hour-rows .row { border-top-color: color-mix(in oklch, var(--color-accent-ink) 32%, transparent); }
 .visit__place address { padding-top: var(--space-md); border-top: var(--rule-double) double var(--color-accent-ink); font-style: normal; font-size: var(--text-lead); }
 .visit__place p { margin-top: var(--space-md); }

@@ -6,7 +6,7 @@ import { writeFileSync } from 'node:fs';
 
 const shop = {
   name: '',          // the barber shop's name
-  line: 'תספורת, סידור זקן ותספורות ילדים. את התור קובעים בוואטסאפ.',
+  line: 'תספורת, סידור זקן ותספורת ילדים. את התור קובעים בוואטסאפ.',
   whatsapp: '',      // digits only, with country code and no plus sign: 972501234567
   phone: '',         // as it should read on the page: 050-123-4567
   instagram: '',     // the handle, without @
@@ -58,6 +58,8 @@ const waHref = `https://wa.me/${shop.whatsapp.replace(/\D/g, '')}?text=${waText}
 const mapsHref = shop.address
   ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([shop.name, shop.address].filter(Boolean).join(', '))}`
   : 'https://www.google.com/maps';
+const waMark = shop.whatsapp ? '' : ' data-fill="whatsapp"';
+const mapsMark = shop.address ? '' : ' data-fill="maps"';
 const title = shop.name ? `${shop.name}, קביעת תור בוואטסאפ` : 'מספרה, קביעת תור בוואטסאפ';
 const description = `${shop.name || 'מספרה'}${shop.address ? ` ב${shop.address}` : ''}: מחירים, שעות פתיחה, כתובת וקביעת תור בוואטסאפ.`;
 
@@ -95,7 +97,7 @@ ${st.fonts.map((f) => `<link rel="stylesheet" href="${f.replace(/&/g, '&amp;')}"
     <div class="container hero__in">
       <h1 id="name-h">${or(shop.name, 'name', 'שם המספרה')}</h1>
       <p class="lead">${esc(shop.line)}</p>
-      <p class="hero__act"><a class="btn" href="${waHref}" target="_blank" rel="noopener">לקביעת תור בוואטסאפ</a></p>
+      <p class="hero__act"><a class="btn" href="${waHref}"${waMark} target="_blank" rel="noopener">לקביעת תור בוואטסאפ</a></p>
     </div>
   </section>
 
@@ -129,7 +131,7 @@ ${hourRows}
       <div class="visit__place">
         <h3>כתובת</h3>
         <address>${or(shop.address, 'address', 'כתובת תתווסף')}</address>
-        <p><a class="link" href="${esc(mapsHref)}" target="_blank" rel="noopener">פתיחה ב-Google Maps</a></p>
+        <p><a class="link" href="${esc(mapsHref)}"${mapsMark} target="_blank" rel="noopener">פתיחה ב-Google Maps</a></p>
       </div>
     </div>
   </section>
@@ -140,7 +142,7 @@ ${hourRows}
     <p class="foot__name">${or(shop.name, 'name-foot', 'שם המספרה')}</p>
     <dl class="foot__rows">
       <div class="row"><dt>טלפון</dt><dd>${phoneCell}</dd></div>
-      <div class="row"><dt>וואטסאפ</dt><dd><a href="${waHref}" target="_blank" rel="noopener">שליחת הודעה</a></dd></div>
+      <div class="row"><dt>וואטסאפ</dt><dd><a href="${waHref}"${waMark} target="_blank" rel="noopener">שליחת הודעה</a></dd></div>
       <div class="row"><dt>אינסטגרם</dt><dd>${igCell}</dd></div>
     </dl>
   </div>
