@@ -1,8 +1,7 @@
 /* Hallmark · shape: Portfolio Grid, cut to the five sections the brief fixes · genre: editorial · theme: Vellum (deal 3/3, seed simple-one-page-barber-shop-be8a·6d8ff7b7·2026-12-16·r0) · job: book · draw: 73d97e, its shape and sections swapped for the brief's fixed list
- * hero: Banner · nav: none, the hero is the top of the page · footer: colophon block · imagery: six slots for the barber's own photographs, no library · motion: one staggered slide-in on scroll, by request · signature: the price list ruled as a day book under a double rule · vellum: parchment
+ * hero: Banner · nav: none, the hero is the top of the page · footer: colophon block · imagery: six haircut photographs supplied by the owner, in slots cut-1 to cut-6 · motion: one staggered slide-in on scroll, by request · signature: the price list ruled as a day book under a double rule · vellum: parchment
  * axes: light/blackletter/cool · posture: committed · contrast: pass · fold: pass · finish-review: subagent, 5 findings, 5 resolved, gap the gothic display face has no Hebrew so Suez One carries the heads · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S3 R4 V4 · weakest: S, the shop's name, prices and hours are not known yet so the page leans on the day book and the ultramarine band for hours; the hover wash on ledger rows was cut because the rows are not links */
-/* Hallmark · waive 81 · six slots named cut-1 to cut-6 that read photos/cut-1.jpg to cut-6.jpg · the brief asks for neutral frames until the barber adds photographs of his own cuts, with no stock pictures standing in */
 @import url("./tokens.css");
 @import url("./base.css");
 

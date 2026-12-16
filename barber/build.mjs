@@ -26,6 +26,17 @@ const shop = {
   ],
 };
 
+// One short description per gallery photo, photos/cut-1.jpg to cut-6.jpg, for screen readers.
+// Update these when the photos change.
+const photoAlts = [
+  'תספורת קצרה עם פייד בצדדים וזיפים, מבט מהצד',
+  'פייד גבוה עם שיער ארוך ופרוע למעלה, מבט מהצד',
+  'תספורת קצרה ומדורגת עם פייד, מבט מהצד',
+  'פייד נמוך עם שיער כהה ומלא למעלה, מבט מהצד',
+  'שיער פרוע למעלה עם טייפר נמוך, מבט מהצד',
+  'תספורת ילדים עם פייד נמוך ושיער בהיר, מבט מהצד',
+];
+
 const styles = [
   {
     file: 'style-1.html', slug: 'atelier', theme: 'Atelier',
@@ -69,8 +80,10 @@ const priceRows = shop.prices.map(([what, price], i) =>
   `        <div class="row" data-reveal="side" style="--i:${i + 1}"><dt>${esc(what)}</dt><dd class="num">${price ? `${esc(price)}&nbsp;₪` : fill(`price-${i + 1}`, 'מחיר יתווסף')}</dd></div>`).join('\n');
 const hourRows = shop.hours.map(([days, when], i) =>
   `          <div class="row" data-reveal="side" style="--i:${i + 1}"><dt>${esc(days)}</dt><dd class="num">${or(when, `hours-${i + 1}`, 'שעות יתווספו')}</dd></div>`).join('\n');
-const shots = [1, 2, 3, 4, 5, 6].map((n) =>
-  `        <li class="shot" data-reveal="up" style="--i:${(n - 1) % 3}"><figure data-slot="cut-${n}" data-alt="תספורת שנעשתה במספרה, תמונה ${n}"><img src="photos/cut-${n}.jpg" width="800" height="1000" alt="תספורת שנעשתה במספרה, תמונה ${n}" loading="lazy"></figure></li>`).join('\n');
+const shots = [1, 2, 3, 4, 5, 6].map((n) => {
+  const alt = photoAlts[n - 1] || `תספורת, תמונה ${n}`;
+  return `        <li class="shot" data-reveal="up" style="--i:${(n - 1) % 3}"><figure data-slot="cut-${n}" data-alt="${esc(alt)}"><img src="photos/cut-${n}.jpg" width="800" height="1000" alt="${esc(alt)}" loading="lazy"></figure></li>`;
+}).join('\n');
 
 const phoneCell = shop.phone ? `<a href="tel:${shop.phone.replace(/[^\d+]/g, '')}" dir="ltr">${esc(shop.phone)}</a>` : fill('phone', 'מספר יתווסף');
 const igHandle = shop.instagram.replace(/^@/, '');
