@@ -99,8 +99,15 @@ document.querySelectorAll('[data-slot] img, .hero__photo img, .visit__photo img'
   const mins = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
   const byDay = Array(7).fill(null);
   D.hours.forEach(([when, on]) => { const t = when.match(/\d{1,2}:\d{2}/g); if (t && t.length > 1) on.forEach((d) => { byDay[d] = t; }); });
-  const il = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Jerusalem' }));
-  const today = il.getDay(), now = il.getHours() * 60 + il.getMinutes();
+  const clock = () => { const il = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Jerusalem' })); return { today: il.getDay(), now: il.getHours() * 60 + il.getMinutes() }; };
+  const { today, now } = clock();
+  const count = (n, one, two, many) => (n === 1 ? one : n === 2 ? two : n + ' ' + many);
+  const and = (a, b) => a + ' ו' + (/^\d/.test(b) ? '-' : '') + b;
+  const span = (m) => {
+    const dd = Math.floor(m / 1440), hh = Math.floor((m % 1440) / 60), mm = m % 60;
+    const D1 = dd && count(dd, 'יום', 'יומיים', 'ימים'), H1 = hh && count(hh, 'שעה', 'שעתיים', 'שעות'), M1 = mm && count(mm, 'דקה', 'שתי דקות', 'דקות');
+    return dd ? (H1 ? and(D1, H1) : D1) : hh ? (M1 ? and(H1, M1) : H1) : M1 || 'רגע';
+  };
   const state = { service: '', day: null, photo: 0 };
   const bar = $('[data-bar]'), msg = $('[data-bar-msg]'), links = $$('a[data-wa]');
   const thumb = el('img', 'bar__thumb'); thumb.alt = ''; thumb.width = 40; thumb.height = 50;
@@ -116,8 +123,6 @@ document.querySelectorAll('[data-slot] img, .hero__photo img, .visit__photo img'
     else if (h && now < mins(h[0])) nowEl.textContent = 'סגור עכשיו, נפתח היום ב-' + h[0];
     else { let k = 1; while (!byDay[(today + k) % 7]) k++; const d = (today + k) % 7; nowEl.textContent = 'סגור עכשיו, נפתח ' + (k === 1 ? 'מחר' : 'ביום ' + names[d]) + ' ב-' + byDay[d][0]; }
     nowEl.hidden = false;
-    const big = $('[data-now-big]');
-    if (big) { const [state, rest] = nowEl.textContent.split(', '); big.append(el('span', 'visit__state', state), ' ', el('span', 'visit__rest', rest.charAt(0).toUpperCase() + rest.slice(1))); big.hidden = false; }
   }
 
   $$('.price-rows .row').forEach((row) => {
@@ -138,19 +143,46 @@ document.querySelectorAll('[data-slot] img, .hero__photo img, .visit__photo img'
     b.addEventListener('click', () => { state.photo = state.photo === n ? 0 : n; render(); });
   });
 
-  const hoursBox = $('.visit__hours');
-  if (hoursBox && byDay.some(Boolean)) {
-    const week = el('div', 'week'), label = el('p', 'week__label', 'באיזה יום נוח לך?'), days = el('div', 'week__days');
+  const hoursBox = $('.visit__hours'), visit = $('.visit');
+  const openDays = byDay.filter(Boolean);
+  const lo = Math.min(...openDays.map((h) => mins(h[0]))) - 60, hi = Math.max(...openDays.map((h) => mins(h[1]))) + 60;
+  const at = (t) => Math.max(0, Math.min(100, ((t - lo) / (hi - lo)) * 100)).toFixed(1) + '%';
+  if (hoursBox && openDays.length) {
+    const week = el('div', 'week'), label = el('p', 'week__label', 'באיזה יום נוח לך?'), days = el('div', 'week__days'), read = el('p', 'week__read');
     label.id = 'week-l'; days.setAttribute('role', 'group'); days.setAttribute('aria-labelledby', 'week-l');
     for (let k = 0; k < 7; k++) {
-      const d = (today + k) % 7, open = byDay[d] && (k > 0 || now < mins(byDay[d][1]));
+      const d = (today + k) % 7, h = byDay[d], open = h && (k > 0 || now < mins(h[1]));
+      const col = el('div', 'daycol' + (open ? '' : ' is-off')), track = el('span', 'daycol__track');
+      track.setAttribute('aria-hidden', 'true'); col.style.setProperty('--i', k);
+      if (h) { const bar = el('span', 'daycol__bar'); bar.style.setProperty('--from', at(mins(h[0]))); bar.style.setProperty('--until', at(hi + lo - mins(h[1]))); track.append(bar); }
+      if (k === 0) track.append(el('span', 'daycol__now'));
       const b = el('button', 'day', k === 0 ? 'היום' : k === 1 ? 'מחר' : letters[d]);
       b.type = 'button'; b.dataset.k = k; b.disabled = !open; b.setAttribute('aria-pressed', 'false');
-      b.setAttribute('aria-label', (k === 0 ? 'היום, ' : k === 1 ? 'מחר, ' : '') + 'יום ' + names[d] + (open ? ', ' + byDay[d][0] + ' עד ' + byDay[d][1] : ', סגור'));
-      b.addEventListener('click', () => { state.day = state.day && state.day.k === k ? null : { k, phrase: k === 0 ? 'היום' : k === 1 ? 'מחר' : 'ביום ' + names[d] }; render(); });
-      days.append(b);
+      b.setAttribute('aria-label', (k === 0 ? 'היום, ' : k === 1 ? 'מחר, ' : '') + 'יום ' + names[d] + (open ? ', ' + h[0] + ' עד ' + h[1] : ', סגור'));
+      b.addEventListener('click', () => { state.day = state.day && state.day.k === k ? null : { k, phrase: k === 0 ? 'היום' : k === 1 ? 'מחר' : 'ביום ' + names[d], read: 'יום ' + names[d] + ', ' + h[0] + ' עד ' + h[1] }; render(); });
+      col.append(track, b); days.append(col);
     }
-    week.append(label, days); hoursBox.append(week);
+    week.append(label, days, read); hoursBox.append(week);
+  }
+
+  const big = $('[data-now-big]');
+  if (big && openDays.length) {
+    const sState = el('span', 'visit__state'), sRest = el('span', 'visit__rest'), needle = $('.daycol__now');
+    big.append(sState, ' ', sRest); big.hidden = false;
+    const tick = () => {
+      const c = clock(), h = byDay[c.today];
+      let glow = 1;
+      if (h && c.now >= mins(h[0]) && c.now < mins(h[1])) { sState.textContent = 'פתוח עכשיו'; sRest.textContent = 'עוד ' + span(mins(h[1]) - c.now) + ' עד הסגירה'; }
+      else {
+        let k = h && c.now < mins(h[0]) ? 0 : 1; while (!byDay[(c.today + k) % 7]) k++;
+        const left = k * 1440 + mins(byDay[(c.today + k) % 7][0]) - c.now;
+        sState.textContent = 'סגור עכשיו'; sRest.textContent = 'נפתח בעוד ' + span(left);
+        glow = left >= 180 ? 0 : 0.7 * (1 - left / 180);
+      }
+      if (visit) { visit.style.setProperty('--glow', glow.toFixed(2)); visit.classList.toggle('is-open', glow === 1); }
+      if (needle) { needle.hidden = c.today !== today || c.now < lo || c.now > hi; needle.style.setProperty('--at', at(c.now)); }
+    };
+    tick(); setInterval(tick, 30000);
   }
 
   function render() {
@@ -163,7 +195,8 @@ document.querySelectorAll('[data-slot] img, .hero__photo img, .visit__photo img'
     if (state.photo) { thumb.src = 'photos/cut-' + state.photo + '.jpg'; msg.before(thumb); } else thumb.remove();
     $$('.price-rows .row').forEach((r) => { const on = !!state.service && r.dataset.service === state.service; r.classList.toggle('is-picked', on); const b = $('.pick', r); if (b) b.setAttribute('aria-pressed', on); });
     $$('.shot').forEach((li) => { const on = !!state.photo && Number(li.dataset.photo) === state.photo; li.classList.toggle('is-picked', on); const b = $('.shot__pick', li); if (b) b.setAttribute('aria-pressed', on); });
-    $$('.day').forEach((b) => b.setAttribute('aria-pressed', !!state.day && Number(b.dataset.k) === state.day.k));
+    $$('.day').forEach((b) => { const on = !!state.day && Number(b.dataset.k) === state.day.k; b.setAttribute('aria-pressed', on); b.parentNode.classList.toggle('is-picked', on); });
+    const read = $('.week__read'); if (read) read.textContent = state.day ? state.day.read : '';
     show();
   }
   function show() {
