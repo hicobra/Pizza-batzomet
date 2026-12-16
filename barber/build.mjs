@@ -170,29 +170,23 @@ const builderScript = `<script>(() => {
 
   const hoursBox = $('.visit__hours'), visit = $('.visit');
   const openDays = byDay.filter(Boolean);
-  const lo = Math.min(...openDays.map((h) => mins(h[0]))) - 60, hi = Math.max(...openDays.map((h) => mins(h[1]))) + 60;
-  const at = (t) => Math.max(0, Math.min(100, ((t - lo) / (hi - lo)) * 100)).toFixed(1) + '%';
   if (hoursBox && openDays.length) {
     const week = el('div', 'week'), label = el('p', 'week__label', 'באיזה יום נוח לך?'), days = el('div', 'week__days'), read = el('p', 'week__read');
     label.id = 'week-l'; days.setAttribute('role', 'group'); days.setAttribute('aria-labelledby', 'week-l');
     for (let k = 0; k < 7; k++) {
       const d = (today + k) % 7, h = byDay[d], open = h && (k > 0 || now < mins(h[1]));
-      const col = el('div', 'daycol' + (open ? '' : ' is-off')), track = el('span', 'daycol__track');
-      track.setAttribute('aria-hidden', 'true'); col.style.setProperty('--i', k);
-      if (h) { const bar = el('span', 'daycol__bar'); bar.style.setProperty('--from', at(mins(h[0]))); bar.style.setProperty('--until', at(hi + lo - mins(h[1]))); track.append(bar); }
-      if (k === 0) track.append(el('span', 'daycol__now'));
       const b = el('button', 'day', k === 0 ? 'היום' : k === 1 ? 'מחר' : letters[d]);
       b.type = 'button'; b.dataset.k = k; b.disabled = !open; b.setAttribute('aria-pressed', 'false');
       b.setAttribute('aria-label', (k === 0 ? 'היום, ' : k === 1 ? 'מחר, ' : '') + 'יום ' + names[d] + (open ? ', ' + h[0] + ' עד ' + h[1] : ', סגור'));
       b.addEventListener('click', () => { state.day = state.day && state.day.k === k ? null : { k, phrase: k === 0 ? 'היום' : k === 1 ? 'מחר' : 'ביום ' + names[d], read: 'יום ' + names[d] + ', ' + h[0] + ' עד ' + h[1] }; render(); });
-      col.append(track, b); days.append(col);
+      days.append(b);
     }
     week.append(label, days, read); hoursBox.append(week);
   }
 
   const big = $('[data-now-big]');
   if (big && openDays.length) {
-    const sState = el('span', 'visit__state'), sRest = el('span', 'visit__rest'), needle = $('.daycol__now');
+    const sState = el('span', 'visit__state'), sRest = el('span', 'visit__rest');
     big.append(sState, ' ', sRest); big.hidden = false;
     const tick = () => {
       const c = clock(), h = byDay[c.today];
@@ -205,7 +199,6 @@ const builderScript = `<script>(() => {
         glow = left >= 180 ? 0 : 0.7 * (1 - left / 180);
       }
       if (visit) { visit.style.setProperty('--glow', glow.toFixed(2)); visit.classList.toggle('is-open', glow === 1); }
-      if (needle) { needle.hidden = c.today !== today || c.now < lo || c.now > hi; needle.style.setProperty('--at', at(c.now)); }
     };
     tick(); setInterval(tick, 30000);
   }
@@ -220,7 +213,7 @@ const builderScript = `<script>(() => {
     if (state.photo) { thumb.src = 'photos/cut-' + state.photo + '.jpg'; msg.before(thumb); } else thumb.remove();
     $$('.price-rows .row').forEach((r) => { const on = !!state.service && r.dataset.service === state.service; r.classList.toggle('is-picked', on); const b = $('.pick', r); if (b) b.setAttribute('aria-pressed', on); });
     $$('.shot').forEach((li) => { const on = !!state.photo && Number(li.dataset.photo) === state.photo; li.classList.toggle('is-picked', on); const b = $('.shot__pick', li); if (b) b.setAttribute('aria-pressed', on); });
-    $$('.day').forEach((b) => { const on = !!state.day && Number(b.dataset.k) === state.day.k; b.setAttribute('aria-pressed', on); b.parentNode.classList.toggle('is-picked', on); });
+    $$('.day').forEach((b) => { const on = !!state.day && Number(b.dataset.k) === state.day.k; b.setAttribute('aria-pressed', on); });
     const read = $('.week__read'); if (read) read.textContent = state.day ? state.day.read : '';
     show();
   }

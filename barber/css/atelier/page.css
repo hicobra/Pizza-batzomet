@@ -58,7 +58,8 @@ h1 .fill, .foot__name .fill { display: inline-block; padding: var(--space-sm) va
 .shot img { outline: 1px solid color-mix(in oklab, var(--color-ink) 8%, transparent); outline-offset: -1px; }
 
 /* hours and the place: a timetable on the darker paper */
-.visit { position: relative; isolation: isolate; margin-top: var(--section-gap); padding-block: var(--section-gap-s); background: var(--color-ink); color: var(--color-paper-2); }
+.visit { position: relative; isolation: isolate; margin-top: var(--space-xl); padding-block: calc(var(--visit-fade) + var(--space-2xl)) var(--space-3xl); background-color: var(--color-ink); color: var(--color-paper-2); --visit-fade: 11rem; }
+.visit::before { content: ""; position: absolute; inset: 0 0 auto 0; z-index: -1; block-size: var(--visit-fade); background-image: linear-gradient(to bottom, var(--color-paper), color-mix(in oklab, var(--color-paper) 78%, transparent) calc(var(--visit-fade) * 0.22), color-mix(in oklab, var(--color-paper) 42%, transparent) calc(var(--visit-fade) * 0.5), color-mix(in oklab, var(--color-paper) 13%, transparent) calc(var(--visit-fade) * 0.78), transparent var(--visit-fade)); }
 .visit__in { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); row-gap: var(--space-2xl); align-items: start; }
 .visit h2 { grid-column: 1 / -1; }
 .visit__hours { grid-column: 1 / span 7; }
@@ -73,11 +74,14 @@ h1 .fill, .foot__name .fill { display: inline-block; padding: var(--space-sm) va
 .link:hover, .foot__rows a:hover { color: var(--color-accent); }
 
 /* the foot: the name once more, then the three ways to reach the chair */
-.foot { padding-block: var(--space-3xl) var(--space-2xl); }
+.foot { padding-block: var(--space-3xl) var(--space-2xl); background: var(--color-ink); color: var(--color-paper-2); }
 .foot__in { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); row-gap: var(--space-xl); align-items: end; }
-.foot__name { grid-column: 1 / span 7; font: var(--display-weight) var(--text-display-s)/1.05 var(--font-display); font-synthesis: none; letter-spacing: var(--tracking-display); color: var(--color-ink); overflow-wrap: break-word; min-width: 0; }
-.foot__rows { grid-column: 9 / -1; border-top: var(--rule-head) solid var(--color-ink); }
-.foot__rows dt { font-size: var(--text-sm); color: var(--color-muted); }
+.foot__name { grid-column: 1 / span 7; font: var(--display-weight) var(--text-display-s)/1.05 var(--font-display); font-synthesis: none; letter-spacing: var(--tracking-display); color: var(--color-paper); overflow-wrap: break-word; min-width: 0; }
+.foot__rows { grid-column: 9 / -1; border-top: var(--rule-head) solid color-mix(in oklab, var(--color-paper) 70%, transparent); }
+.foot__rows dt { font-size: var(--text-sm); color: var(--color-paper-3); }
+.foot .row { border-top-color: color-mix(in oklab, var(--color-paper) 20%, transparent); }
+.foot__rows a { color: var(--color-paper); text-decoration-color: var(--color-paper-3); }
+.foot :focus-visible { outline-color: var(--color-paper); }
 
 /* the slide-in: asked for by the owner of the brief; everything stays visible without script and under reduced motion */
 .js [data-reveal] { opacity: 0; transition: opacity var(--dur-reveal) var(--ease-out), translate var(--dur-reveal) var(--ease-out), scale var(--dur-reveal) var(--ease-out); transition-delay: calc(var(--i, 0) * var(--reveal-step)); }
@@ -113,15 +117,7 @@ h1 .fill, .foot__name .fill { display: inline-block; padding: var(--space-sm) va
 .week { margin-top: var(--space-xl); }
 .week__label { margin: 0 0 var(--space-sm); }
 .week__days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--space-xs); max-width: 30rem; }
-.daycol { position: relative; display: flex; flex-direction: column; gap: var(--space-xs); min-width: 0; }
-.daycol__track { position: relative; display: block; block-size: 80px; }
-.daycol__bar { position: absolute; inset-inline: 0; inset-block: var(--from, 0%) var(--until, 0%); transform-origin: 50% 0; transition: transform var(--dur-reveal) var(--ease-out), background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out); transition-delay: calc(var(--i, 0) * var(--reveal-step)), 0s, 0s; }
-.js [data-reveal]:not(.is-in) .daycol__bar { transform: scaleY(0); }
-.daycol__now { position: absolute; z-index: 1; inset-inline: calc(-1 * var(--space-2xs)); inset-block-start: var(--at, 50%); block-size: 0; }
-.daycol__now[hidden] { display: none; }
-.day::after { content: ""; position: absolute; inset: 0; }
 .week__read { min-height: 1.6em; margin: var(--space-sm) 0 0; max-width: none; font-size: var(--text-sm); line-height: 1.6; }
-@media (prefers-reduced-motion: reduce) { .daycol__bar { transition: none; } .js [data-reveal]:not(.is-in) .daycol__bar { transform: none; } }
 .day { min-height: 52px; padding: 0; font: inherit; font-size: var(--text-sm); cursor: pointer; transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out); }
 .day:disabled { cursor: not-allowed; text-decoration: line-through; }
 .bar { position: fixed; inset-inline: 0; bottom: 0; z-index: var(--z-sticky); translate: 0 110%; visibility: hidden; transition: translate var(--dur-long) var(--ease-out), visibility 0s linear var(--dur-long); }
@@ -179,11 +175,12 @@ h1 .fill, .foot__name .fill { display: inline-block; padding: var(--space-sm) va
 .visit__state, .visit__rest { display: block; }
 .visit__links { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-lg); }
 
-/* Atelier after hours: the one dark band on the page, the shop's shelves out of focus behind it, like looking in through the window */
+/* Atelier after hours: the page darkens slowly into the hours and stays dark to its end, the shop's shelves out of focus inside, like looking in through the window */
 .visit h2, .visit h3, .visit address, .visit .hour-rows dt, .visit .row dd, .visit .link { color: var(--color-paper); }
 .visit .hour-rows, .visit__place address { border-top-color: color-mix(in oklab, var(--color-paper) 70%, transparent); }
 .visit .row { border-top-color: color-mix(in oklab, var(--color-paper) 20%, transparent); }
 .visit .link { text-decoration-color: var(--color-paper-3); }
+@media (hover: hover) { .visit .link:hover, .foot__rows a:hover { color: var(--color-paper-3); } }
 .visit :focus-visible { outline-color: var(--color-paper); }
 .visit__now { color: var(--color-paper); }
 .visit__rest { color: var(--color-paper-3); }
@@ -193,16 +190,9 @@ h1 .fill, .foot__name .fill { display: inline-block; padding: var(--space-sm) va
 @media (hover: hover) { .visit .day:hover:not(:disabled) { border-color: var(--color-paper); } }
 .visit .day[aria-pressed="true"], .visit .day[aria-pressed="true"]:hover { background: var(--color-paper); border-color: var(--color-paper); color: var(--color-ink); }
 .visit .day:disabled { border-color: color-mix(in oklab, var(--color-paper) 18%, transparent); color: color-mix(in oklab, var(--color-paper) 62%, var(--color-ink)); }
-.visit__photo { position: absolute; inset: 0 0 auto 0; z-index: -1; margin: 0; block-size: min(30rem, 78%); overflow: hidden; -webkit-mask-image: linear-gradient(to bottom, var(--color-ink) 12%, transparent 92%); mask-image: linear-gradient(to bottom, var(--color-ink) 12%, transparent 92%); }
-/* the lamps: the room is dark while the shop is shut, warms over the three hours before the door opens, and is lit while it is open */
+.visit__photo { position: absolute; inset: calc(var(--visit-fade) * 0.6) 0 auto 0; z-index: -1; margin: 0; block-size: min(32rem, 62%); overflow: hidden; -webkit-mask-image: linear-gradient(to bottom, transparent, var(--color-ink) 34%, transparent 94%); mask-image: linear-gradient(to bottom, transparent, var(--color-ink) 34%, transparent 94%); }
+/* the lamps: the room is dim while the shop is shut, warms over the three hours before the door opens, and is lit while it is open */
 .visit__photo img { inline-size: 100%; block-size: 100%; object-fit: cover; opacity: calc(0.46 + 0.3 * var(--glow, 0.8)); filter: sepia(0.4) saturate(0.9) brightness(calc(0.56 + 0.26 * var(--glow, 0.8))); transition: opacity var(--dur-reveal) var(--ease-out), filter var(--dur-reveal) var(--ease-out); }
 @media (prefers-reduced-motion: reduce) { .visit__photo img { transition: none; } }
 .js .visit__photo[data-reveal] { transition-duration: calc(var(--dur-reveal) * 2); }
-/* the week as bars: morning at the top, evening at the bottom, a line across today for the time it is now */
-.daycol__track::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: calc(50% - 0.5px); border-inline-start: 1px solid color-mix(in oklab, var(--color-paper) 18%, transparent); }
-.daycol__bar { inset-inline: calc(50% - var(--space-2xs)); border-radius: var(--space-2xs); background: color-mix(in oklab, var(--color-paper) 52%, transparent); }
-.daycol.is-off .daycol__bar { background: color-mix(in oklab, var(--color-paper) 16%, transparent); }
-.daycol.is-picked .daycol__bar { background: var(--color-paper); }
-@media (hover: hover) { .daycol:not(.is-off):not(.is-picked):hover .daycol__bar { background: color-mix(in oklab, var(--color-paper) 68%, transparent); } }
-.daycol__now { inset-inline: calc(50% - var(--space-md)); border-top: 2px solid var(--color-paper); }
 .week__read { color: var(--color-paper-3); }

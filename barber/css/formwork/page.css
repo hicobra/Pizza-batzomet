@@ -112,15 +112,7 @@ h1 .fill, .foot__name .fill { display: inline-block; padding: var(--space-sm) va
 .week { margin-top: var(--space-xl); }
 .week__label { margin: 0 0 var(--space-sm); }
 .week__days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--space-xs); max-width: 30rem; }
-.daycol { position: relative; display: flex; flex-direction: column; gap: var(--space-xs); min-width: 0; }
-.daycol__track { position: relative; display: block; block-size: 80px; }
-.daycol__bar { position: absolute; inset-inline: 0; inset-block: var(--from, 0%) var(--until, 0%); transform-origin: 50% 0; transition: transform var(--dur-reveal) var(--ease-out), background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out); transition-delay: calc(var(--i, 0) * var(--reveal-step)), 0s, 0s; }
-.js [data-reveal]:not(.is-in) .daycol__bar { transform: scaleY(0); }
-.daycol__now { position: absolute; z-index: 1; inset-inline: calc(-1 * var(--space-2xs)); inset-block-start: var(--at, 50%); block-size: 0; }
-.daycol__now[hidden] { display: none; }
-.day::after { content: ""; position: absolute; inset: 0; }
 .week__read { min-height: 1.6em; margin: var(--space-sm) 0 0; max-width: none; font-size: var(--text-sm); line-height: 1.6; }
-@media (prefers-reduced-motion: reduce) { .daycol__bar { transition: none; } .js [data-reveal]:not(.is-in) .daycol__bar { transform: none; } }
 .day { min-height: 52px; padding: 0; font: inherit; font-size: var(--text-sm); cursor: pointer; transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out); }
 .day:disabled { cursor: not-allowed; text-decoration: line-through; }
 .bar { position: fixed; inset-inline: 0; bottom: 0; z-index: var(--z-sticky); translate: 0 110%; visibility: hidden; transition: translate var(--dur-long) var(--ease-out), visibility 0s linear var(--dur-long); }
@@ -162,10 +154,4 @@ h1 .fill, .foot__name .fill { display: inline-block; padding: var(--space-sm) va
 .visit__now { grid-column: 1 / -1; margin: 0; max-width: none; font: var(--display-weight) var(--text-display-s)/1.08 var(--font-display); font-synthesis: none; letter-spacing: var(--tracking-display); overflow-wrap: break-word; min-width: 0; }
 .visit__state, .visit__rest { display: block; }
 .visit__links { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-lg); }
-/* the week as bars: morning at the top, evening at the bottom, a line across today for the time it is now */
-.daycol__track { border: 2px solid var(--color-rule); }
-.daycol__bar { background: var(--color-ink); }
-.daycol.is-off .daycol__bar { background: var(--color-rule); }
-.daycol.is-picked .daycol__bar { background: var(--color-accent); }
-.daycol__now { border-top: 3px solid var(--color-accent); }
 .week__read { font-weight: 500; color: var(--color-ink); }
