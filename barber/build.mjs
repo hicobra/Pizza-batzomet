@@ -54,6 +54,7 @@ const styles = [
   {
     file: 'style-1.html', slug: 'atelier', theme: 'Atelier',
     hero: { src: 'photos/hero.jpg', width: 1094, height: 730, alt: 'ספר מסדר זקן ללקוח שיושב בכיסא המספרה' },
+    backdrop: { src: 'photos/backdrop.jpg', width: 672, height: 360 },   // the shop's shelves, out of focus, behind the hours
     about: 'נייר בהיר, אות סריף דקה, כרטיס מחירים על קרטון כותנה.',
     fonts: [
       'https://api.fontshare.com/v2/css?f[]=sentient@300,400&display=swap',
@@ -90,6 +91,7 @@ const mapsHref = shop.address
   : 'https://www.google.com/maps';
 const waMark = shop.whatsapp ? '' : ' data-fill="whatsapp"';
 const mapsMark = shop.address ? '' : ' data-fill="maps"';
+const wazeHref = shop.address ? `https://waze.com/ul?q=${encodeURIComponent(shop.address)}&navigate=yes` : '';
 const title = shop.name ? `${shop.name}, קביעת תור בוואטסאפ` : 'מספרה, קביעת תור בוואטסאפ';
 const description = `${shop.name || 'מספרה'}${shop.address ? ` ב${shop.address}` : ''}: מחירים, שעות פתיחה, כתובת וקביעת תור בוואטסאפ.`;
 
@@ -107,7 +109,7 @@ const igHandle = shop.instagram.replace(/^@/, '');
 const igCell = igHandle ? `<a href="https://www.instagram.com/${encodeURIComponent(igHandle)}/" target="_blank" rel="noopener" dir="ltr">@${esc(igHandle)}</a>` : fill('instagram', 'שם משתמש יתווסף');
 
 const slotScript = `<script>window.hallmarkSlots = (m) => { for (const [k, v] of Object.entries(m)) { const s = document.querySelector(\`[data-slot="\${k}"]\`); if (!s) continue; const im = new Image(); im.src = typeof v === 'string' ? v : v.src; im.alt = (typeof v === 'object' && v.alt) || s.dataset.alt || ''; s.querySelectorAll(':scope > img').forEach((o) => o.remove()); s.prepend(im); } };
-document.querySelectorAll('[data-slot] img, .hero__photo img').forEach((i) => { if (i.complete && !i.naturalWidth) i.remove(); else i.addEventListener('error', () => i.remove(), { once: true }); });
+document.querySelectorAll('[data-slot] img, .hero__photo img, .visit__photo img').forEach((i) => { if (i.complete && !i.naturalWidth) i.remove(); else i.addEventListener('error', () => i.remove(), { once: true }); });
 (() => { const els = document.querySelectorAll('[data-reveal]'); if (!('IntersectionObserver' in window)) { els.forEach((e) => e.classList.add('is-in')); return; } const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { threshold: 0.12 }); els.forEach((e) => io.observe(e)); })();</script>`;
 
 
@@ -139,6 +141,8 @@ const builderScript = `<script>(() => {
     else if (h && now < mins(h[0])) nowEl.textContent = 'סגור עכשיו, נפתח היום ב-' + h[0];
     else { let k = 1; while (!byDay[(today + k) % 7]) k++; const d = (today + k) % 7; nowEl.textContent = 'סגור עכשיו, נפתח ' + (k === 1 ? 'מחר' : 'ביום ' + names[d]) + ' ב-' + byDay[d][0]; }
     nowEl.hidden = false;
+    const big = $('[data-now-big]');
+    if (big) { const [state, rest] = nowEl.textContent.split(', '); big.append(el('span', 'visit__state', state), ' ', el('span', 'visit__rest', rest.charAt(0).toUpperCase() + rest.slice(1))); big.hidden = false; }
   }
 
   $$('.price-rows .row').forEach((row) => {
@@ -242,9 +246,11 @@ ${shots}
     </div>
   </section>
 
-  <section class="visit" id="visit" aria-labelledby="visit-h">
+  <section class="visit${st.backdrop ? ' visit--photo' : ''}" id="visit" aria-labelledby="visit-h">${st.backdrop ? `
+    <figure class="visit__photo" data-reveal="still"><img src="${st.backdrop.src}" width="${st.backdrop.width}" height="${st.backdrop.height}" alt="" loading="lazy"></figure>` : ''}
     <div class="container visit__in">
       <h2 id="visit-h" data-reveal="side">שעות ומיקום</h2>
+      <p class="visit__now" data-now-big data-reveal="side" style="--i:1" hidden></p>
       <div class="visit__hours" data-reveal="up">
         <h3>שעות פתיחה</h3>
         <dl class="rows hour-rows">
@@ -254,7 +260,7 @@ ${hourRows}
       <div class="visit__place" data-reveal="up" style="--i:2">
         <h3>כתובת</h3>
         <address>${or(shop.address, 'address', 'כתובת תתווסף')}</address>
-        <p><a class="link" href="${esc(mapsHref)}"${mapsMark} target="_blank" rel="noopener">פתיחה ב-Google Maps</a></p>
+        <p class="visit__links"><a class="link" href="${esc(mapsHref)}"${mapsMark} target="_blank" rel="noopener">פתיחה ב-Google Maps</a>${wazeHref ? ` <a class="link" href="${esc(wazeHref)}" target="_blank" rel="noopener">ניווט ב-Waze</a>` : ''}</p>
       </div>
     </div>
   </section>

@@ -51,9 +51,11 @@
     </div>
   </section>
 
-  <section class="visit" id="visit" aria-labelledby="visit-h">
+  <section class="visit visit--photo" id="visit" aria-labelledby="visit-h">
+    <figure class="visit__photo" data-reveal="still"><img src="photos/backdrop.jpg" width="672" height="360" alt="" loading="lazy"></figure>
     <div class="container visit__in">
       <h2 id="visit-h" data-reveal="side">שעות ומיקום</h2>
+      <p class="visit__now" data-now-big data-reveal="side" style="--i:1" hidden></p>
       <div class="visit__hours" data-reveal="up">
         <h3>שעות פתיחה</h3>
         <dl class="rows hour-rows">
@@ -65,7 +67,7 @@
       <div class="visit__place" data-reveal="up" style="--i:2">
         <h3>כתובת</h3>
         <address>רחוב הרצל 12, ירושלים</address>
-        <p><a class="link" href="https://www.google.com/maps/search/?api=1&amp;query=%D7%9E%D7%A1%D7%A4%D7%A8%D7%AA%20%D7%91%D7%A0%D7%99%D7%94%2C%20%D7%A8%D7%97%D7%95%D7%91%20%D7%94%D7%A8%D7%A6%D7%9C%2012%2C%20%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D" target="_blank" rel="noopener">פתיחה ב-Google Maps</a></p>
+        <p class="visit__links"><a class="link" href="https://www.google.com/maps/search/?api=1&amp;query=%D7%9E%D7%A1%D7%A4%D7%A8%D7%AA%20%D7%91%D7%A0%D7%99%D7%94%2C%20%D7%A8%D7%97%D7%95%D7%91%20%D7%94%D7%A8%D7%A6%D7%9C%2012%2C%20%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D" target="_blank" rel="noopener">פתיחה ב-Google Maps</a> <a class="link" href="https://waze.com/ul?q=%D7%A8%D7%97%D7%95%D7%91%20%D7%94%D7%A8%D7%A6%D7%9C%2012%2C%20%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D&amp;navigate=yes" target="_blank" rel="noopener">ניווט ב-Waze</a></p>
       </div>
     </div>
   </section>
@@ -90,7 +92,7 @@
 </aside>
 
 <script>window.hallmarkSlots = (m) => { for (const [k, v] of Object.entries(m)) { const s = document.querySelector(`[data-slot="${k}"]`); if (!s) continue; const im = new Image(); im.src = typeof v === 'string' ? v : v.src; im.alt = (typeof v === 'object' && v.alt) || s.dataset.alt || ''; s.querySelectorAll(':scope > img').forEach((o) => o.remove()); s.prepend(im); } };
-document.querySelectorAll('[data-slot] img, .hero__photo img').forEach((i) => { if (i.complete && !i.naturalWidth) i.remove(); else i.addEventListener('error', () => i.remove(), { once: true }); });
+document.querySelectorAll('[data-slot] img, .hero__photo img, .visit__photo img').forEach((i) => { if (i.complete && !i.naturalWidth) i.remove(); else i.addEventListener('error', () => i.remove(), { once: true }); });
 (() => { const els = document.querySelectorAll('[data-reveal]'); if (!('IntersectionObserver' in window)) { els.forEach((e) => e.classList.add('is-in')); return; } const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { threshold: 0.12 }); els.forEach((e) => io.observe(e)); })();</script>
 <script>(() => {
   const D = {"base":"היי, אשמח לקבוע תור","wa":"https://wa.me/?text=","lead":"בוחרים תספורת, יום ותמונה, וההודעה לוואטסאפ נכתבת לבד.","hours":[["09:00 עד 20:00",[0,1,2,3,4]],["08:00 עד 14:00",[5]],["סגור",[6]]]};
@@ -117,6 +119,8 @@ document.querySelectorAll('[data-slot] img, .hero__photo img').forEach((i) => { 
     else if (h && now < mins(h[0])) nowEl.textContent = 'סגור עכשיו, נפתח היום ב-' + h[0];
     else { let k = 1; while (!byDay[(today + k) % 7]) k++; const d = (today + k) % 7; nowEl.textContent = 'סגור עכשיו, נפתח ' + (k === 1 ? 'מחר' : 'ביום ' + names[d]) + ' ב-' + byDay[d][0]; }
     nowEl.hidden = false;
+    const big = $('[data-now-big]');
+    if (big) { const [state, rest] = nowEl.textContent.split(', '); big.append(el('span', 'visit__state', state), ' ', el('span', 'visit__rest', rest.charAt(0).toUpperCase() + rest.slice(1))); big.hidden = false; }
   }
 
   $$('.price-rows .row').forEach((row) => {
