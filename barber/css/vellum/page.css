@@ -112,6 +112,7 @@ h1 .fill, .foot__name .fill { display: inline-block; padding: var(--space-sm) va
 .shot__pick { position: absolute; inset-inline: var(--shot-pad, 0); bottom: var(--shot-pad, 0); z-index: 2; display: flex; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 .shot__pick::after { content: ""; position: absolute; inset-inline: 0; bottom: 0; aspect-ratio: 4 / 5; }
 .shot__tag { flex: 1; display: flex; align-items: center; padding: var(--space-xs) var(--space-sm); font-size: var(--text-sm); line-height: 1.4; text-align: start; transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out); }
+.shot > .shot__tag { position: absolute; inset-inline: var(--shot-pad, 0); bottom: var(--shot-pad, 0); z-index: 2; min-height: 44px; }
 .week { margin-top: var(--space-xl); }
 .week__label { margin: 0 0 var(--space-sm); }
 .week__days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--space-xs); max-width: 30rem; }
@@ -145,7 +146,7 @@ h1 .fill, .foot__name .fill { display: inline-block; padding: var(--space-sm) va
 .day { border: 1px solid color-mix(in oklch, var(--color-accent-ink) 70%, transparent); border-radius: var(--radius-card); background: transparent; color: var(--color-accent-ink); font-weight: 500; }
 @media (hover: hover) { .day:hover:not(:disabled) { background: var(--color-accent-deep); } }
 .day[aria-pressed="true"], .day[aria-pressed="true"]:hover { background: var(--color-accent-ink); border-color: var(--color-accent-ink); color: var(--color-accent-deep); }
-.day:disabled { border-color: color-mix(in oklch, var(--color-accent-ink) 28%, transparent); color: color-mix(in oklch, var(--color-accent-ink) 62%, var(--color-accent)); }
+.day:disabled { border-color: color-mix(in oklch, var(--color-accent-ink) 28%, transparent); color: color-mix(in oklch, var(--color-accent-ink) 82%, var(--color-accent)); }
 .bar { background: var(--color-paper-2); border-top: var(--rule-double) double var(--color-ink); }
 .bar__msg { color: var(--color-ink); font-weight: 500; }
 .bar__thumb { outline: 1px solid var(--color-ink); }

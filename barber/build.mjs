@@ -1,4 +1,4 @@
-// Writes style-1.html, style-2.html, style-3.html and index.html.
+// Writes index.html (the chosen style) and style-1.html, style-2.html, style-3.html.
 // Fill in the shop's details below, then run:  node build.mjs
 // Anything left empty shows on the page as a dashed "to be added" placeholder.
 // The details below are SAMPLE values for the demo, not a real shop: replace them all.
@@ -7,11 +7,11 @@
 import { writeFileSync } from 'node:fs';
 
 const shop = {
-  name: 'מספרת הפינה',          // the barber shop's name
+  name: 'מספרת בניה',          // the barber shop's name
   line: 'תספורת, סידור זקן ותספורת ילדים. את התור קובעים בוואטסאפ.',
   whatsapp: '',      // digits only, with country code and no plus sign: 972501234567
   phone: '050-000-0000',         // as it should read on the page: 050-123-4567
-  instagram: 'hapina.barber.demo',     // the handle, without @
+  instagram: 'benaya.barber.demo',     // the handle, without @
   address: 'רחוב הרצל 12, ירושלים',       // street and number, town
   prices: [          // price in shekels, digits only
     ['תספורת', '70'],
@@ -37,9 +37,23 @@ const photoAlts = [
   'תספורת ילדים עם פייד נמוך ושיער בהיר, מבט מהצד',
 ];
 
+// The name of the cut on each gallery photo, in the same order. It shows on the photo and goes into the message.
+const photoNames = [
+  'קצר עם דירוג בינוני',
+  'פוני קצר, דירוג גבוה',
+  'קצר עם דירוג עדין',
+  'דירוג נמוך',
+  'פרוע עם דירוג נמוך',
+  'ילדים, דירוג נמוך',
+];
+
+// The style the owner chose: index.html is this one. The other two stay at their own addresses.
+const chosen = 'style-1.html';
+
 const styles = [
   {
     file: 'style-1.html', slug: 'atelier', theme: 'Atelier',
+    hero: { src: 'photos/hero.jpg', width: 1094, height: 730, alt: 'ספר מסדר זקן ללקוח שיושב בכיסא המספרה' },
     about: 'נייר בהיר, אות סריף דקה, כרטיס מחירים על קרטון כותנה.',
     fonts: [
       'https://api.fontshare.com/v2/css?f[]=sentient@300,400&display=swap',
@@ -85,7 +99,7 @@ const hourRows = shop.hours.map(([days, when, on = []], i) =>
   `          <div class="row" data-days="${on.join(',')}" data-reveal="side" style="--i:${i + 1}"><dt>${esc(days)}</dt><dd class="num">${or(when, `hours-${i + 1}`, 'שעות יתווספו')}</dd></div>`).join('\n');
 const shots = [1, 2, 3, 4, 5, 6].map((n) => {
   const alt = photoAlts[n - 1] || `תספורת, תמונה ${n}`;
-  return `        <li class="shot" data-reveal="up" style="--i:${(n - 1) % 3}"><figure data-slot="cut-${n}" data-alt="${esc(alt)}"><img src="photos/cut-${n}.jpg" width="800" height="1000" alt="${esc(alt)}" loading="lazy"></figure></li>`;
+  return `        <li class="shot" data-reveal="up" style="--i:${(n - 1) % 3}"><figure data-slot="cut-${n}" data-alt="${esc(alt)}"><img src="photos/cut-${n}.jpg" width="800" height="1000" alt="${esc(alt)}" loading="lazy"></figure>${photoNames[n - 1] ? `<span class="shot__tag">${esc(photoNames[n - 1])}</span>` : ''}</li>`;
 }).join('\n');
 
 const phoneCell = shop.phone ? `<a href="tel:${shop.phone.replace(/[^\d+]/g, '')}" dir="ltr">${esc(shop.phone)}</a>` : fill('phone', 'מספר יתווסף');
@@ -93,7 +107,7 @@ const igHandle = shop.instagram.replace(/^@/, '');
 const igCell = igHandle ? `<a href="https://www.instagram.com/${encodeURIComponent(igHandle)}/" target="_blank" rel="noopener" dir="ltr">@${esc(igHandle)}</a>` : fill('instagram', 'שם משתמש יתווסף');
 
 const slotScript = `<script>window.hallmarkSlots = (m) => { for (const [k, v] of Object.entries(m)) { const s = document.querySelector(\`[data-slot="\${k}"]\`); if (!s) continue; const im = new Image(); im.src = typeof v === 'string' ? v : v.src; im.alt = (typeof v === 'object' && v.alt) || s.dataset.alt || ''; s.querySelectorAll(':scope > img').forEach((o) => o.remove()); s.prepend(im); } };
-document.querySelectorAll('[data-slot] img').forEach((i) => { if (i.complete && !i.naturalWidth) i.remove(); else i.addEventListener('error', () => i.remove(), { once: true }); });
+document.querySelectorAll('[data-slot] img, .hero__photo img').forEach((i) => { if (i.complete && !i.naturalWidth) i.remove(); else i.addEventListener('error', () => i.remove(), { once: true }); });
 (() => { const els = document.querySelectorAll('[data-reveal]'); if (!('IntersectionObserver' in window)) { els.forEach((e) => e.classList.add('is-in')); return; } const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { threshold: 0.12 }); els.forEach((e) => io.observe(e)); })();</script>`;
 
 
@@ -137,9 +151,10 @@ const builderScript = `<script>(() => {
 
   $$('.shot').forEach((li, i) => {
     const img = $('img', li); if (!img) return;
-    const n = i + 1, b = el('button', 'shot__pick'), tag = el('span', 'shot__tag', 'אני רוצה כזה');
-    b.type = 'button'; b.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-label', 'אני רוצה כזה, תמונה ' + n); b.append(tag);
-    li.dataset.photo = n; li.append(b);
+    const n = i + 1, b = el('button', 'shot__pick'), tag = $('.shot__tag', li) || el('span', 'shot__tag', 'אני רוצה כזה');
+    const cut = tag.textContent;
+    b.type = 'button'; b.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-label', 'אני רוצה כזה: ' + cut); b.append(tag);
+    li.dataset.photo = n; li.dataset.cut = cut; li.append(b);
     img.addEventListener('error', () => { b.remove(); if (state.photo === n) { state.photo = 0; render(); } }, { once: true });
     b.addEventListener('click', () => { state.photo = state.photo === n ? 0 : n; render(); });
   });
@@ -161,12 +176,14 @@ const builderScript = `<script>(() => {
 
   function render() {
     const core = D.base + (state.service ? ' ל' + state.service : '') + (state.day ? ' ' + state.day.phrase : '');
-    const full = core + (state.photo ? '. כמו בתמונה הזאת: ' + new URL('photos/cut-' + state.photo + '.jpg', location.href).href : '');
+    const cut = state.photo ? ($('.shot[data-photo="' + state.photo + '"]') || {}).dataset.cut || '' : '';
+    const named = cut && cut !== 'אני רוצה כזה';
+    const full = core + (state.photo ? '. אני רוצה ' + (named ? cut + ', ' : '') + 'כמו בתמונה הזאת: ' + new URL('photos/cut-' + state.photo + '.jpg', location.href).href : '');
     links.forEach((a) => { a.href = D.wa + encodeURIComponent(full); });
-    msg.textContent = core + (state.photo ? ', כמו בתמונה' : '');
+    msg.textContent = core + (state.photo ? (named ? '. ' + cut : '') + ', כמו בתמונה' : '');
     if (state.photo) { thumb.src = 'photos/cut-' + state.photo + '.jpg'; msg.before(thumb); } else thumb.remove();
     $$('.price-rows .row').forEach((r) => { const on = !!state.service && r.dataset.service === state.service; r.classList.toggle('is-picked', on); const b = $('.pick', r); if (b) b.setAttribute('aria-pressed', on); });
-    $$('.shot').forEach((li) => { const on = !!state.photo && Number(li.dataset.photo) === state.photo; li.classList.toggle('is-picked', on); const b = $('.shot__pick', li); if (b) { b.setAttribute('aria-pressed', on); $('.shot__tag', b).textContent = on ? 'נבחרה להודעה' : 'אני רוצה כזה'; } });
+    $$('.shot').forEach((li) => { const on = !!state.photo && Number(li.dataset.photo) === state.photo; li.classList.toggle('is-picked', on); const b = $('.shot__pick', li); if (b) b.setAttribute('aria-pressed', on); });
     $$('.day').forEach((b) => b.setAttribute('aria-pressed', !!state.day && Number(b.dataset.k) === state.day.k));
     show();
   }
@@ -198,7 +215,8 @@ ${st.fonts.map((f) => `<link rel="stylesheet" href="${f.replace(/&/g, '&amp;')}"
 <a class="skip" href="#main">דילוג לתוכן</a>
 
 <main id="main">
-  <section class="hero" aria-labelledby="name-h">
+  <section class="hero${st.hero ? ' hero--photo' : ''}" aria-labelledby="name-h">${st.hero ? `
+    <figure class="hero__photo" data-reveal="still"><img src="${st.hero.src}" width="${st.hero.width}" height="${st.hero.height}" alt="${esc(st.hero.alt)}" fetchpriority="high"></figure>` : ''}
     <div class="container hero__in">
       <h1 id="name-h" data-reveal="side">${or(shop.name, 'name', 'שם המספרה')}</h1>
       <p class="lead" data-lead data-reveal="side" style="--i:2">${esc(shop.line)}</p>
@@ -268,32 +286,6 @@ ${builderScript}
 
 for (const st of styles) writeFileSync(new URL(st.file, import.meta.url), page(st));
 
-writeFileSync(new URL('index.html', import.meta.url), `<!doctype html>
-<html lang="he" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(shop.name || 'אתר המספרה')}: שלוש אפשרויות עיצוב</title>
-<style>
-  body { margin: 0; padding: 2rem 1.25rem; font: 1.125rem/1.6 system-ui, sans-serif; color: CanvasText; background: Canvas; }
-  main { max-width: 34rem; margin-inline: auto; }
-  h1 { font-size: 1.5rem; line-height: 1.3; margin: 0 0 0.5rem; }
-  ol { padding: 0; margin: 2rem 0 0; list-style: none; }
-  li { padding-block: 1rem; border-top: 1px solid GrayText; }
-  a { font-weight: 700; color: LinkText; }
-  small { display: block; font-size: 1rem; }
-</style>
-</head>
-<body>
-<main>
-  <h1>${esc(shop.name || 'אתר המספרה')}: שלוש אפשרויות עיצוב</h1>
-  <p>אותו עמוד בדיוק, בשלושה סגנונות. פותחים כל אחד בטלפון ובוחרים.</p>
-  <ol>
-${styles.map((st, i) => `    <li><a href="${st.file}">אפשרות ${i + 1}: ${st.theme}</a><small>${st.about}</small></li>`).join('\n')}
-  </ol>
-</main>
-</body>
-</html>
-`);
+writeFileSync(new URL('index.html', import.meta.url), page(styles.find((st) => st.file === chosen) || styles[0]));
 
-console.log('wrote', styles.map((s) => s.file).join(', '), 'and index.html');
+console.log('wrote index.html (' + chosen + ') and', styles.map((s) => s.file).join(', '));
