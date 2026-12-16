@@ -1,0 +1,62 @@
+[
+ {
+  "shape": "Portfolio Grid",
+  "theme": "vellum",
+  "axes": "light/blackletter/cool",
+  "hero": "Banner",
+  "nav": "none",
+  "footer": "colophon block",
+  "imagery": "six slots for the barber's own photographs",
+  "photos": [],
+  "entry": "style",
+  "fingerprint": "draw 73d97e, sections fixed by the brief",
+  "sections": "Hero, Day book table, Plate grid, Ultramarine field, Footer",
+  "signature": "the price list ruled as a day book under a double rule",
+  "waived": [
+   "81"
+  ],
+  "prompt": "one-page barber shop site, three style options",
+  "date": "2026-12-16",
+  "mode": "build"
+ },
+ {
+  "shape": "Portfolio Grid",
+  "theme": "formwork",
+  "axes": "mid/display-condensed/warm",
+  "hero": "Banner",
+  "nav": "none",
+  "footer": "statement",
+  "imagery": "six slots for the barber's own photographs",
+  "photos": [],
+  "entry": "style",
+  "fingerprint": "draw 155d1d, sections fixed by the brief",
+  "sections": "Hero, Plate rows, Frame grid, Darker pour band, Footer",
+  "signature": "the shop name cast in poster capitals on the one ink band",
+  "waived": [
+   "81"
+  ],
+  "prompt": "one-page barber shop site, three style options",
+  "date": "2026-12-16",
+  "mode": "build"
+ },
+ {
+  "shape": "Portfolio Grid",
+  "theme": "atelier",
+  "axes": "light/roman-serif/cool",
+  "hero": "Banner",
+  "nav": "none",
+  "footer": "statement",
+  "imagery": "six slots for the barber's own photographs",
+  "photos": [],
+  "entry": "style",
+  "fingerprint": "draw 0dc12e, sections fixed by the brief",
+  "sections": "Hero, Cotton card, Mat grid, Timetable band, Footer",
+  "signature": "the price list pressed on a cotton card",
+  "waived": [
+   "81"
+  ],
+  "prompt": "one-page barber shop site, three style options",
+  "date": "2026-12-16",
+  "mode": "build"
+ }
+]

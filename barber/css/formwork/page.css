@@ -1,0 +1,88 @@
+/* Hallmark · shape: Portfolio Grid, cut to the five sections the brief fixes · genre: editorial · theme: Formwork (deal 2/3, seed simple-one-page-barber-shop-be8a·6d8ff7b7·2026-12-16·r0) · job: book · draw: 155d1d, its shape and sections swapped for the brief's fixed list
+ * hero: Banner · nav: none, the hero is the top of the page · footer: statement · imagery: six slots for the barber's own photographs, no library · signature: the shop's name cast in poster capitals on the one ink band · formwork: cast
+ * axes: mid/display-condensed/warm · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P3 H5 E4 S3 R4 V4 · weakest: S, the shop's name, prices and hours are not known yet so the weight sits on the poster name and the price plate; the theme's figure plate was left out because the brief gives no number */
+/* Hallmark · waive 81 · six slots named cut-1 to cut-6 that read photos/cut-1.jpg to cut-6.jpg · the gallery waits for the barber's own haircut photographs and stock photographs are ruled out by the brief */
+@import url("./tokens.css");
+@import url("./base.css");
+
+body { position: relative; isolation: isolate; color: var(--color-ink-2); line-height: 1.5; }
+body::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background-image: var(--grain-img); background-size: 200px 200px; opacity: var(--texture-opacity); mix-blend-mode: multiply; }
+h1, h2, h3 { color: var(--color-ink); text-transform: uppercase; line-height: 1.02; }
+h1 { max-width: 14ch; font-size: var(--text-poster); line-height: 1; }
+h2 { font-size: var(--text-display); }
+h3 { font-size: var(--text-2xl); line-height: 1.05; }
+
+.skip { position: absolute; inset-inline-start: var(--space-md); top: calc(-1 * var(--space-3xl)); z-index: var(--z-toast); padding: var(--space-xs) var(--space-md); background: var(--color-plate); color: var(--color-ink); }
+.skip:focus-visible { top: var(--space-md); }
+
+.fill { padding: 0.3em 0.5em; border: 1px dashed color-mix(in oklch, var(--color-muted) 70%, transparent); color: var(--color-muted); font: 500 var(--text-md)/1.5 var(--font-body); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+h1 .fill, .foot__name .fill { display: inline-block; padding: var(--space-sm) var(--space-lg); font: inherit; line-height: 1.15; }
+
+/* the top: the one ink band */
+.hero { background: var(--color-ink); color: var(--color-plate-ink); }
+.hero__in { display: grid; justify-items: start; gap: var(--space-lg); padding-block: var(--section-gap-s); }
+.hero h1 { color: var(--color-plate-ink); }
+.hero .fill { color: inherit; border-color: color-mix(in oklch, var(--color-plate-ink) 60%, transparent); }
+.hero__act { margin-top: var(--space-md); }
+.hero :focus-visible { outline-color: var(--color-accent); }
+
+.btn { display: inline-flex; align-items: center; min-height: 52px; padding: 0 var(--space-xl); border-radius: var(--radius-pill); background: var(--color-accent); color: var(--color-accent-ink); font: 700 var(--text-xl)/1 var(--font-display); text-transform: uppercase; white-space: nowrap; text-decoration: none; cursor: pointer; box-shadow: 0 3px 0 var(--color-accent-deep); transition: background-color var(--dur-micro) var(--ease-out), translate var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out); }
+.btn:hover { background: color-mix(in oklab, var(--color-accent) 86%, var(--color-plate-ink)); }
+.btn:active { translate: 0 3px; box-shadow: 0 0 0 var(--color-accent-deep); }
+.btn:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+
+/* rows shared by the price plate, the hours and the footer */
+.rows, .foot__rows { margin: 0; }
+.row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-lg); padding-block: var(--space-md); border-top: var(--rule-hair) solid color-mix(in oklab, var(--color-ink) 32%, transparent); }
+.row:first-child { border-top: 0; }
+.row dt, .row dd { margin: 0; }
+.row dt { font-weight: 500; color: var(--color-ink); }
+.row dd { font: 500 var(--text-lg)/1.3 var(--font-outlier); font-variant-numeric: tabular-nums; color: var(--color-ink); }
+
+/* services and prices: the plate */
+.prices { padding-top: var(--section-gap-s); }
+.prices__in { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); row-gap: var(--space-xl); align-items: start; }
+.prices h2 { grid-column: 1 / span 4; }
+.price-rows { grid-column: 5 / -1; padding: var(--space-md) var(--space-xl); background: var(--color-plate); border: var(--rule-bar) solid var(--color-ink); box-shadow: var(--shadow-card); }
+.price-rows .row { padding-block: var(--space-lg); }
+.price-rows dt { font: 700 var(--text-2xl)/1.05 var(--font-display); text-transform: uppercase; }
+.price-rows dd { font-size: var(--text-xl); font-variant-numeric: tabular-nums; }
+
+/* the gallery: six square-cut frames under a bar */
+.gallery { padding-top: var(--section-gap-l); }
+.gallery__in { display: grid; gap: var(--space-xl); }
+.gallery h2 { max-width: none; padding-top: var(--space-lg); border-top: var(--rule-bar) solid var(--color-ink); }
+.shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-columns); margin: 0; padding: 0; list-style: none; }
+.shot figure { margin: 0; aspect-ratio: 4 / 5; }
+.shot figure, .shot img { outline: 2px solid var(--color-ink); outline-offset: -2px; }
+
+/* hours and the place: the darker pour */
+.visit { margin-top: var(--section-gap); padding-block: var(--section-gap-s); background: var(--color-paper-2); }
+.visit__in { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); row-gap: var(--space-2xl); align-items: start; }
+.visit h2 { grid-column: 1 / -1; }
+.visit__hours { grid-column: 1 / span 7; }
+.visit__place { grid-column: 9 / -1; }
+.visit h3 { margin-bottom: var(--space-md); }
+.hour-rows { border-top: var(--rule-bar) solid var(--color-ink); }
+.visit__place address { padding-top: var(--space-md); border-top: var(--rule-bar) solid var(--color-ink); font-style: normal; font-size: var(--text-lead); font-weight: 500; color: var(--color-ink); }
+.visit__place p { margin-top: var(--space-md); }
+.link, .foot__rows a { color: var(--color-ink); font-weight: 500; text-decoration: underline; text-decoration-color: var(--color-ink); text-decoration-thickness: 2px; text-underline-offset: 0.22em; }
+.link { display: inline-block; padding-block: var(--space-sm); }
+.link:hover, .foot__rows a:hover { text-decoration-color: var(--color-accent-deep); }
+
+/* the foot */
+.foot { padding-block: var(--space-3xl) var(--space-2xl); }
+.foot__in { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); row-gap: var(--space-xl); align-items: end; }
+.foot__name { grid-column: 1 / span 7; font: var(--display-weight) var(--text-display)/1 var(--font-display); font-synthesis: none; letter-spacing: var(--tracking-display); text-transform: uppercase; color: var(--color-ink); overflow-wrap: break-word; min-width: 0; }
+.foot__rows { grid-column: 9 / -1; border-top: var(--rule-bar) solid var(--color-ink); }
+.foot__rows dt { font-size: var(--text-sm); color: var(--color-ink-2); }
+.foot__rows dd { font: 500 var(--text-md)/1.5 var(--font-body); }
+
+@media (max-width: 60rem) {
+  .prices h2, .price-rows, .visit__hours, .visit__place, .foot__name, .foot__rows { grid-column: 1 / -1; }
+}
+@media (max-width: 40rem) {
+  .shots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .price-rows { padding: var(--space-xs) var(--space-lg); }
+}

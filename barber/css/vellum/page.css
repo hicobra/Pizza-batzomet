@@ -1,0 +1,87 @@
+/* Hallmark · shape: Portfolio Grid, cut to the five sections the brief fixes · genre: editorial · theme: Vellum (deal 3/3, seed simple-one-page-barber-shop-be8a·6d8ff7b7·2026-12-16·r0) · job: book · draw: 73d97e, its shape and sections swapped for the brief's fixed list
+ * hero: Banner · nav: none, the hero is the top of the page · footer: colophon block · imagery: six slots for the barber's own photographs, no library · signature: the price list ruled as a day book under a double rule · vellum: parchment
+ * axes: light/blackletter/cool · posture: committed · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S3 R4 V4 · weakest: S, the shop's name, prices and hours are not known yet so the page leans on the day book and the ultramarine band for hours; the hover wash on ledger rows was cut because the rows are not links */
+/* Hallmark · waive 81 · six slots named cut-1 to cut-6 that read photos/cut-1.jpg to cut-6.jpg · the brief asks for neutral frames until the barber adds photographs of his own cuts, with no stock pictures standing in */
+@import url("./tokens.css");
+@import url("./base.css");
+
+body { color: var(--color-ink-2); line-height: 1.55; }
+h1, h2 { color: var(--color-ink); line-height: 1; }
+h3 { font-family: var(--font-body); font-size: var(--text-lg); font-weight: 600; letter-spacing: 0; color: var(--color-ink); }
+
+.skip { position: absolute; inset-inline-start: var(--space-md); top: calc(-1 * var(--space-3xl)); z-index: var(--z-toast); padding: var(--space-xs) var(--space-md); background: var(--color-ink); color: var(--color-paper); }
+.skip:focus-visible { top: var(--space-md); }
+
+.fill { padding: 0.3em 0.5em; border: 1px dashed color-mix(in oklch, var(--color-muted) 70%, transparent); border-radius: var(--radius-card); color: var(--color-muted); font: 500 var(--text-md)/1.55 var(--font-body); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+h1 .fill, .foot__name .fill { display: inline-block; padding: var(--space-sm) var(--space-lg); font: inherit; line-height: 1.15; }
+
+/* the top: the fibre band over a double rule */
+.hero { position: relative; isolation: isolate; background: var(--color-paper-2); border-bottom: var(--rule-double) double var(--color-ink); }
+.hero::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background-image: var(--fibre-img); opacity: var(--fibre); mix-blend-mode: multiply; }
+.hero__in { display: grid; justify-items: start; gap: var(--space-lg); padding-block: var(--section-gap-s) var(--space-3xl); }
+.hero__act { margin-top: var(--space-md); }
+
+.btn { display: inline-flex; align-items: center; min-height: 52px; padding: 0 var(--space-lg); border: var(--rule-hair) solid var(--color-accent); border-radius: var(--radius-card); background: var(--color-accent); color: var(--color-accent-ink); font: 500 var(--text-lead)/1 var(--font-body); white-space: nowrap; text-decoration: none; cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out); }
+.btn:hover, .btn:active { background: var(--color-accent-deep); border-color: var(--color-accent-deep); }
+.btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+
+/* rows shared by the day book, the hours and the footer */
+.rows, .foot__rows { margin: 0; }
+.row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-lg); padding-block: var(--space-md); border-top: var(--rule-hair) solid var(--color-rule); }
+.row:first-child { border-top: 0; }
+.row dt, .row dd { margin: 0; }
+.row dt { font-weight: 500; color: var(--color-ink); }
+
+/* services and prices: the day book */
+.prices { padding-top: var(--section-gap-s); }
+.prices__in { display: grid; gap: var(--space-xl); }
+.price-rows { counter-reset: entry; border-top: var(--rule-double) double var(--color-ink); border-bottom: var(--rule-hair) solid var(--color-ink); }
+.price-rows .row { counter-increment: entry; display: grid; grid-template-columns: var(--space-2xl) minmax(0, 1fr) auto; column-gap: var(--space-md); padding-block: var(--space-lg); }
+.price-rows .row::before { content: counter(entry); font: 400 var(--text-2xl)/1 var(--font-outlier); font-variant-numeric: tabular-nums; color: var(--color-accent); }
+.price-rows dt { font: 600 var(--text-title)/1.2 var(--font-body); }
+.price-rows dd { font: 400 var(--text-2xl)/1 var(--font-outlier); font-variant-numeric: tabular-nums; color: var(--color-accent); }
+.price-rows .fill { font: 500 var(--text-sm)/1.6 var(--font-body); }
+
+/* the gallery: six plates under an ink rule */
+.gallery { padding-top: var(--section-gap-l); }
+.gallery__in { display: grid; gap: var(--space-xl); }
+.gallery h2 { max-width: none; padding-top: var(--space-lg); border-top: var(--rule-hair) solid var(--color-ink); }
+.shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-columns); margin: 0; padding: 0; list-style: none; }
+.shot figure { margin: 0; aspect-ratio: 4 / 5; border-radius: var(--radius-card); }
+.shot figure, .shot img { outline: 1px solid var(--color-rule); outline-offset: -1px; }
+
+/* hours and the place: the one ultramarine field */
+.visit { margin-top: var(--section-gap); padding-block: var(--section-gap-s); background: var(--color-field); color: var(--color-accent-ink); }
+.visit__in { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); row-gap: var(--space-2xl); align-items: start; }
+.visit h2, .visit h3, .visit .row dt, .visit .row dd, .visit address, .visit .link, .visit .fill { color: var(--color-accent-ink); }
+.visit .fill { border-color: color-mix(in oklch, var(--color-accent-ink) 60%, transparent); }
+.visit :focus-visible { outline-color: var(--color-accent-ink); }
+.visit h2 { grid-column: 1 / -1; }
+.visit__hours { grid-column: 1 / span 7; }
+.visit__place { grid-column: 9 / -1; }
+.visit h3 { margin-bottom: var(--space-md); }
+.hour-rows { border-top: var(--rule-double) double var(--color-accent-ink); }
+.hour-rows .row { border-top-color: color-mix(in oklch, var(--color-accent-ink) 32%, transparent); }
+.visit__place address { padding-top: var(--space-md); border-top: var(--rule-double) double var(--color-accent-ink); font-style: normal; font-size: var(--text-lead); }
+.visit__place p { margin-top: var(--space-md); }
+.link, .foot__rows a { font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
+.link { display: inline-block; padding-block: var(--space-sm); }
+.link:hover { text-decoration-thickness: 2px; }
+.foot__rows a { color: var(--color-ink); text-decoration-color: var(--color-accent); }
+.foot__rows a:hover { color: var(--color-accent); }
+
+/* the foot: a colophon */
+.foot { padding-block: var(--space-3xl) var(--space-2xl); }
+.foot__in { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); row-gap: var(--space-xl); align-items: end; }
+.foot__name { grid-column: 1 / span 7; font: var(--display-weight) var(--text-display-s)/1 var(--font-display); font-synthesis: none; letter-spacing: var(--tracking-display); color: var(--color-ink); overflow-wrap: break-word; min-width: 0; }
+.foot__rows { grid-column: 9 / -1; border-top: var(--rule-double) double var(--color-ink); }
+.foot__rows dt { font-size: var(--text-sm); font-weight: 500; color: var(--color-muted); }
+
+@media (max-width: 60rem) {
+  .visit__hours, .visit__place, .foot__name, .foot__rows { grid-column: 1 / -1; }
+}
+@media (max-width: 40rem) {
+  .shots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .price-rows .row { grid-template-columns: var(--space-xl) minmax(0, 1fr) auto; }
+}

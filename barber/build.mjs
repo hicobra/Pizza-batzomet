@@ -1,0 +1,184 @@
+// Writes style-1.html, style-2.html, style-3.html and index.html.
+// Fill in the shop's details below, then run:  node build.mjs
+// Anything left empty shows on the page as a dashed "to be added" placeholder.
+
+import { writeFileSync } from 'node:fs';
+
+const shop = {
+  name: '',          // the barber shop's name
+  line: 'תספורת, סידור זקן ותספורות ילדים. את התור קובעים בוואטסאפ.',
+  whatsapp: '',      // digits only, with country code and no plus sign: 972501234567
+  phone: '',         // as it should read on the page: 050-123-4567
+  instagram: '',     // the handle, without @
+  address: '',       // street and number, town
+  prices: [          // price in shekels, digits only
+    ['תספורת', ''],
+    ['סידור זקן', ''],
+    ['תספורת וזקן', ''],
+    ['תספורת ילדים', ''],
+  ],
+  hours: [           // write a range as "09:00 עד 19:00", or "סגור"
+    ['ראשון עד חמישי', ''],
+    ['שישי וערבי חג', ''],
+    ['שבת', ''],
+  ],
+};
+
+const styles = [
+  {
+    file: 'style-1.html', slug: 'atelier', theme: 'Atelier',
+    about: 'נייר בהיר, אות סריף דקה, כרטיס מחירים על קרטון כותנה.',
+    fonts: [
+      'https://api.fontshare.com/v2/css?f[]=sentient@300,400&display=swap',
+      'https://fonts.googleapis.com/css2?family=Assistant:wght@400&family=Frank+Ruhl+Libre:wght@300;400&family=Hanken+Grotesk:wght@400&display=swap',
+    ],
+  },
+  {
+    file: 'style-2.html', slug: 'formwork', theme: 'Formwork',
+    about: 'בטון אפור, כותרות כבדות וצרות, כפתור כתום אחד.',
+    fonts: [
+      'https://fonts.googleapis.com/css2?family=Archivo:wght@400;500&family=Archivo+Narrow:wght@500&family=Heebo:wght@400;500&family=Karantina:wght@700&family=Oswald:wght@700&display=swap',
+    ],
+  },
+  {
+    file: 'style-3.html', slug: 'vellum', theme: 'Vellum',
+    about: 'נייר קלף, כותרות של בית דפוס ישן, כחול אולטרמרין.',
+    fonts: [
+      'https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600&family=Grenze:wght@400&family=Grenze+Gotisch:wght@600&family=Hanken+Grotesk:wght@400;500;600&family=Suez+One&display=swap',
+    ],
+  },
+];
+
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const fill = (key, text) => `<span class="fill" data-fill="${key}">${text}</span>`;
+const or = (value, key, text) => (value ? esc(value) : fill(key, text));
+
+const waText = encodeURIComponent('היי, אשמח לקבוע תור');
+const waHref = `https://wa.me/${shop.whatsapp.replace(/\D/g, '')}?text=${waText}`;
+const mapsHref = shop.address
+  ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([shop.name, shop.address].filter(Boolean).join(', '))}`
+  : 'https://www.google.com/maps';
+const title = shop.name ? `${shop.name}, קביעת תור בוואטסאפ` : 'מספרה, קביעת תור בוואטסאפ';
+const description = `${shop.name || 'מספרה'}${shop.address ? ` ב${shop.address}` : ''}: מחירים, שעות פתיחה, כתובת וקביעת תור בוואטסאפ.`;
+
+const priceRows = shop.prices.map(([what, price], i) =>
+  `        <div class="row"><dt>${esc(what)}</dt><dd class="num">${price ? `${esc(price)}&nbsp;₪` : fill(`price-${i + 1}`, 'מחיר יתווסף')}</dd></div>`).join('\n');
+const hourRows = shop.hours.map(([days, when], i) =>
+  `          <div class="row"><dt>${esc(days)}</dt><dd class="num">${or(when, `hours-${i + 1}`, 'שעות יתווספו')}</dd></div>`).join('\n');
+const shots = [1, 2, 3, 4, 5, 6].map((n) =>
+  `        <li class="shot"><figure data-slot="cut-${n}" data-alt="תספורת שנעשתה במספרה, תמונה ${n}"><img src="photos/cut-${n}.jpg" width="800" height="1000" alt="תספורת שנעשתה במספרה, תמונה ${n}" loading="lazy"></figure></li>`).join('\n');
+
+const phoneCell = shop.phone ? `<a href="tel:${shop.phone.replace(/[^\d+]/g, '')}" dir="ltr">${esc(shop.phone)}</a>` : fill('phone', 'מספר יתווסף');
+const igHandle = shop.instagram.replace(/^@/, '');
+const igCell = igHandle ? `<a href="https://www.instagram.com/${encodeURIComponent(igHandle)}/" target="_blank" rel="noopener" dir="ltr">@${esc(igHandle)}</a>` : fill('instagram', 'שם משתמש יתווסף');
+
+const slotScript = `<script>window.hallmarkSlots = (m) => { for (const [k, v] of Object.entries(m)) { const s = document.querySelector(\`[data-slot="\${k}"]\`); if (!s) continue; const im = new Image(); im.src = typeof v === 'string' ? v : v.src; im.alt = (typeof v === 'object' && v.alt) || s.dataset.alt || ''; s.querySelectorAll(':scope > img').forEach((o) => o.remove()); s.prepend(im); } };
+document.querySelectorAll('[data-slot] img').forEach((i) => { if (i.complete && !i.naturalWidth) i.remove(); else i.addEventListener('error', () => i.remove(), { once: true }); });</script>`;
+
+const page = (st) => `<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(description)}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+${st.fonts.map((f) => `<link rel="stylesheet" href="${f.replace(/&/g, '&amp;')}">`).join('\n')}
+<link rel="stylesheet" href="css/${st.slug}/page.css">
+</head>
+<body>
+<a class="skip" href="#main">דילוג לתוכן</a>
+
+<main id="main">
+  <section class="hero" aria-labelledby="name-h">
+    <div class="container hero__in">
+      <h1 id="name-h">${or(shop.name, 'name', 'שם המספרה')}</h1>
+      <p class="lead">${esc(shop.line)}</p>
+      <p class="hero__act"><a class="btn" href="${waHref}" target="_blank" rel="noopener">לקביעת תור בוואטסאפ</a></p>
+    </div>
+  </section>
+
+  <section class="prices" id="prices" aria-labelledby="prices-h">
+    <div class="container prices__in">
+      <h2 id="prices-h">שירותים ומחירים</h2>
+      <dl class="rows price-rows">
+${priceRows}
+      </dl>
+    </div>
+  </section>
+
+  <section class="gallery" id="gallery" aria-labelledby="gallery-h">
+    <div class="container gallery__in">
+      <h2 id="gallery-h">תספורות שעשינו</h2>
+      <ul class="shots">
+${shots}
+      </ul>
+    </div>
+  </section>
+
+  <section class="visit" id="visit" aria-labelledby="visit-h">
+    <div class="container visit__in">
+      <h2 id="visit-h">שעות ומיקום</h2>
+      <div class="visit__hours">
+        <h3>שעות פתיחה</h3>
+        <dl class="rows hour-rows">
+${hourRows}
+        </dl>
+      </div>
+      <div class="visit__place">
+        <h3>כתובת</h3>
+        <address>${or(shop.address, 'address', 'כתובת תתווסף')}</address>
+        <p><a class="link" href="${esc(mapsHref)}" target="_blank" rel="noopener">פתיחה ב-Google Maps</a></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="container foot__in">
+    <p class="foot__name">${or(shop.name, 'name-foot', 'שם המספרה')}</p>
+    <dl class="foot__rows">
+      <div class="row"><dt>טלפון</dt><dd>${phoneCell}</dd></div>
+      <div class="row"><dt>וואטסאפ</dt><dd><a href="${waHref}" target="_blank" rel="noopener">שליחת הודעה</a></dd></div>
+      <div class="row"><dt>אינסטגרם</dt><dd>${igCell}</dd></div>
+    </dl>
+  </div>
+</footer>
+
+${slotScript}
+</body>
+</html>
+`;
+
+for (const st of styles) writeFileSync(new URL(st.file, import.meta.url), page(st));
+
+writeFileSync(new URL('index.html', import.meta.url), `<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(shop.name || 'אתר המספרה')}: שלוש אפשרויות עיצוב</title>
+<style>
+  body { margin: 0; padding: 2rem 1.25rem; font: 1.125rem/1.6 system-ui, sans-serif; color: CanvasText; background: Canvas; }
+  main { max-width: 34rem; margin-inline: auto; }
+  h1 { font-size: 1.5rem; line-height: 1.3; margin: 0 0 0.5rem; }
+  ol { padding: 0; margin: 2rem 0 0; list-style: none; }
+  li { padding-block: 1rem; border-top: 1px solid GrayText; }
+  a { font-weight: 700; color: LinkText; }
+  small { display: block; font-size: 1rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>${esc(shop.name || 'אתר המספרה')}: שלוש אפשרויות עיצוב</h1>
+  <p>אותו עמוד בדיוק, בשלושה סגנונות. פותחים כל אחד בטלפון ובוחרים.</p>
+  <ol>
+${styles.map((st, i) => `    <li><a href="${st.file}">אפשרות ${i + 1}: ${st.theme}</a><small>${st.about}</small></li>`).join('\n')}
+  </ol>
+</main>
+</body>
+</html>
+`);
+
+console.log('wrote', styles.map((s) => s.file).join(', '), 'and index.html');
