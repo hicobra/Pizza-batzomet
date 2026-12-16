@@ -1,26 +1,28 @@
 // Writes style-1.html, style-2.html, style-3.html and index.html.
 // Fill in the shop's details below, then run:  node build.mjs
 // Anything left empty shows on the page as a dashed "to be added" placeholder.
+// The details below are SAMPLE values for the demo, not a real shop: replace them all.
+// whatsapp is left empty on purpose, so the button opens WhatsApp without messaging a stranger.
 
 import { writeFileSync } from 'node:fs';
 
 const shop = {
-  name: '',          // the barber shop's name
+  name: 'מספרת הפינה',          // the barber shop's name
   line: 'תספורת, סידור זקן ותספורת ילדים. את התור קובעים בוואטסאפ.',
   whatsapp: '',      // digits only, with country code and no plus sign: 972501234567
-  phone: '',         // as it should read on the page: 050-123-4567
-  instagram: '',     // the handle, without @
-  address: '',       // street and number, town
+  phone: '050-000-0000',         // as it should read on the page: 050-123-4567
+  instagram: 'hapina.barber.demo',     // the handle, without @
+  address: 'רחוב הרצל 12, ירושלים',       // street and number, town
   prices: [          // price in shekels, digits only
-    ['תספורת', ''],
-    ['סידור זקן', ''],
-    ['תספורת וזקן', ''],
-    ['תספורת ילדים', ''],
+    ['תספורת', '70'],
+    ['סידור זקן', '40'],
+    ['תספורת וזקן', '100'],
+    ['תספורת ילדים', '50'],
   ],
   hours: [           // write a range as "09:00 עד 19:00", or "סגור"
-    ['ראשון עד חמישי', ''],
-    ['שישי וערבי חג', ''],
-    ['שבת', ''],
+    ['ראשון עד חמישי', '09:00 עד 20:00'],
+    ['שישי וערבי חג', '08:00 עד 14:00'],
+    ['שבת', 'סגור'],
   ],
 };
 

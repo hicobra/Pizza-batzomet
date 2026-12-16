@@ -15,7 +15,7 @@
   --color-accent: oklch(43% 0.17 268); --color-accent-deep: oklch(35% 0.15 268); --color-accent-soft: oklch(89% 0.035 268); --color-accent-ink: oklch(95% 0.02 82);
   --color-focus: oklch(50% 0.18 268); --color-field: var(--color-accent);
   --font-display: "Grenze Gotisch", "Suez One", ui-serif, Georgia, serif; --font-body: "Hanken Grotesk", "Assistant", ui-sans-serif, sans-serif;
-  --font-outlier: "Grenze", "Suez One", ui-serif, Georgia, serif;
+  --font-outlier: "Grenze", "Assistant", ui-serif, Georgia, serif;
   --radius-card: 2px; --radius-pill: 2px; --rule-hair: 1px; --rule-double: 4px; --shadow-card: none;
   --tracking-display: -0.01em; --display-weight: 600; --fibre: 0.5;
   --fibre-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='p' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.004 0.02' numOctaves='4' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.62 0 0 0 0 0.52 0 0 0 0 0.36 0 0 0 0.3 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
