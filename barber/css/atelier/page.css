@@ -131,6 +131,10 @@ h1 .fill, .foot__name .fill { display: inline-block; padding: var(--space-sm) va
 .week__label--time { margin-top: var(--space-lg); }
 .week__times { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-xs); max-width: 30rem; animation: times-in var(--dur-long) var(--ease-out); }
 .week__label[hidden], .week__times[hidden] { display: none; }
+/* shown when a send is tried before a day and a time are chosen */
+.week__ask { margin: 0 0 var(--space-md); font-weight: 500; }
+.week__ask[hidden] { display: none; }
+.bar:not(.is-ready) .bar__long { display: none; }
 .day[data-t] { min-height: 44px; font-variant-numeric: tabular-nums; }
 @keyframes times-in { from { opacity: 0; translate: 0 var(--space-xs); } }
 @media (prefers-reduced-motion: reduce) { .week__times { animation: none; } }
@@ -198,6 +202,7 @@ h1 .fill, .foot__name .fill { display: inline-block; padding: var(--space-sm) va
 .visit__rest { color: var(--color-paper-3); }
 .visit__place address { font: var(--serif-small) var(--text-title)/1.3 var(--font-display); }
 .visit .week__label { color: var(--color-paper-3); }
+.visit .week__ask { color: var(--color-paper); }
 .visit .day { border-color: color-mix(in oklab, var(--color-paper) 50%, transparent); color: var(--color-paper); }
 @media (hover: hover) { .visit .day:hover:not(:disabled) { border-color: var(--color-paper); } }
 .visit .day[aria-pressed="true"], .visit .day[aria-pressed="true"]:hover { background: var(--color-paper); border-color: var(--color-paper); color: var(--color-ink); transform: translateY(calc(-1 * var(--space-2xs))) scale(1.04); }

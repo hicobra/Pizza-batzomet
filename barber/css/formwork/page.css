@@ -114,6 +114,10 @@ h1 .fill, .foot__name .fill { display: inline-block; padding: var(--space-sm) va
 .week__label--time { margin-top: var(--space-lg); }
 .week__times { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-xs); max-width: 30rem; animation: times-in var(--dur-long) var(--ease-out); }
 .week__label[hidden], .week__times[hidden] { display: none; }
+/* shown when a send is tried before a day and a time are chosen */
+.week__ask { margin: 0 0 var(--space-md); font-weight: 500; }
+.week__ask[hidden] { display: none; }
+.bar:not(.is-ready) .bar__long { display: none; }
 .day[data-t] { min-height: 44px; font-variant-numeric: tabular-nums; }
 @keyframes times-in { from { opacity: 0; translate: 0 var(--space-xs); } }
 @media (prefers-reduced-motion: reduce) { .week__times { animation: none; } }

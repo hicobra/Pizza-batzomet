@@ -86,7 +86,7 @@ const waBase = 'היי, אשמח לקבוע תור';
 const waRoot = `https://wa.me/${shop.whatsapp.replace(/\D/g, '')}?text=`;
 const waHref = waRoot + encodeURIComponent(waBase);
 // what the lead says once the page can build the message (it needs script)
-const leadBuilder = 'בוחרים תספורת, יום ותמונה, וההודעה לוואטסאפ נכתבת לבד.';
+const leadBuilder = 'בוחרים תספורת, יום ושעה, וההודעה לוואטסאפ נכתבת לבד.';
 const mapsHref = shop.address
   ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([shop.name, shop.address].filter(Boolean).join(', '))}`
   : 'https://www.google.com/maps';
@@ -136,6 +136,7 @@ const builderScript = `<script>(() => {
     return dd ? (H1 ? and(D1, H1) : D1) : hh ? (M1 ? and(H1, M1) : H1) : M1 || 'רגע';
   };
   const state = { service: '', day: null, time: '' };
+  let asked = false;   // a send was tried before a day and a time were chosen
   const bar = $('[data-bar]'), msg = $('[data-bar-msg]'), links = $$('a[data-wa]');
   if (!bar) return;
 
@@ -166,7 +167,8 @@ const builderScript = `<script>(() => {
   let drawTimes = () => {};
   if (hoursBox && openDays.length) {
     const week = el('div', 'week'), label = el('p', 'week__label', 'באיזה יום נוח לך?'), days = el('div', 'week__days');
-    const tLabel = el('p', 'week__label week__label--time'), times = el('div', 'week__times');
+    const tLabel = el('p', 'week__label week__label--time'), times = el('div', 'week__times'), ask = el('p', 'week__ask');
+    week.id = 'when'; ask.setAttribute('role', 'status'); ask.hidden = true;
     label.id = 'week-l'; days.setAttribute('role', 'group'); days.setAttribute('aria-labelledby', 'week-l');
     tLabel.id = 'time-l'; times.setAttribute('role', 'group'); times.setAttribute('aria-labelledby', 'time-l'); tLabel.hidden = times.hidden = true;
     for (let k = 0; k < 7; k++) {
@@ -191,7 +193,7 @@ const builderScript = `<script>(() => {
       });
       tLabel.hidden = times.hidden = false;
     };
-    week.append(label, days, tLabel, times); hoursBox.append(week);
+    week.append(ask, label, days, tLabel, times); hoursBox.append(week);
   }
 
   const big = $('[data-now-big]');
@@ -215,19 +217,31 @@ const builderScript = `<script>(() => {
 
   function render() {
     const core = D.base + (state.service ? ' ל' + state.service : '') + (state.day ? ' ' + state.day.phrase : '') + (state.time ? ' בשעה ' + state.time : '');
-    links.forEach((a) => { a.href = D.wa + encodeURIComponent(core); });
+    // the message goes out only with a day and a time: until then every WhatsApp link leads to the picker
+    const ok = ready(), ask = $('.week__ask'), go = $('[data-bar-go]');
+    links.forEach((a) => { if (ok) { a.href = D.wa + encodeURIComponent(core); a.target = '_blank'; } else { a.href = '#when'; a.removeAttribute('target'); } });
     msg.textContent = core;
+    if (go) go.textContent = ok ? 'שליחה' : state.day ? 'לבחירת שעה' : 'לבחירת יום';
+    bar.classList.toggle('is-ready', ok);
+    if (ask) { ask.textContent = state.day ? 'נשאר לבחור שעה, ואז אפשר לשלוח.' : 'קודם בוחרים יום ושעה, ואז אפשר לשלוח.'; ask.hidden = !asked || ok; }
     $$('.price-rows .row').forEach((r) => { const on = !!state.service && r.dataset.service === state.service; r.classList.toggle('is-picked', on); const b = $('.pick', r); if (b) b.setAttribute('aria-pressed', on); });
     $$('.day[data-k]').forEach((b) => b.setAttribute('aria-pressed', !!state.day && Number(b.dataset.k) === state.day.k));
     $$('.day[data-t]').forEach((b) => b.setAttribute('aria-pressed', state.time === b.dataset.t));
     show();
   }
+  function ready() { return !$('#when') || !!(state.day && state.time); }
+  links.forEach((a) => a.addEventListener('click', (e) => {
+    if (ready()) return;
+    e.preventDefault(); asked = true; render();
+    $('#when').scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    const next = $(state.day ? '.day[data-t]' : '.day[data-k]:not(:disabled)'); if (next) next.focus({ preventScroll: true });
+  }));
   function show() {
     const up = !!(state.service || state.day);
     bar.classList.toggle('is-up', up); bar.inert = !up;
     document.documentElement.classList.toggle('has-bar', up);
   }
-  bar.hidden = false; bar.inert = true;
+  bar.hidden = false; bar.inert = true; render();
 })();</script>`;
 
 const page = (st) => `<!doctype html>
@@ -308,7 +322,7 @@ ${hourRows}
 <aside class="bar" data-bar aria-label="הודעת הוואטסאפ שלך" hidden>
   <div class="container bar__in">
     <p class="bar__msg" data-bar-msg aria-live="polite">${esc(waBase)}</p>
-    <a class="btn bar__btn" data-wa href="${waHref}"${waMark} target="_blank" rel="noopener">שליחה<span class="bar__long"> בוואטסאפ</span></a>
+    <a class="btn bar__btn" data-wa href="${waHref}"${waMark} target="_blank" rel="noopener"><span data-bar-go>שליחה</span><span class="bar__long"> בוואטסאפ</span></a>
   </div>
 </aside>
 

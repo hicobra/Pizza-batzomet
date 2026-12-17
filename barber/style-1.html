@@ -87,7 +87,7 @@
 <aside class="bar" data-bar aria-label="הודעת הוואטסאפ שלך" hidden>
   <div class="container bar__in">
     <p class="bar__msg" data-bar-msg aria-live="polite">היי, אשמח לקבוע תור</p>
-    <a class="btn bar__btn" data-wa href="https://wa.me/?text=%D7%94%D7%99%D7%99%2C%20%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%A7%D7%91%D7%95%D7%A2%20%D7%AA%D7%95%D7%A8" data-fill="whatsapp" target="_blank" rel="noopener">שליחה<span class="bar__long"> בוואטסאפ</span></a>
+    <a class="btn bar__btn" data-wa href="https://wa.me/?text=%D7%94%D7%99%D7%99%2C%20%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%A7%D7%91%D7%95%D7%A2%20%D7%AA%D7%95%D7%A8" data-fill="whatsapp" target="_blank" rel="noopener"><span data-bar-go>שליחה</span><span class="bar__long"> בוואטסאפ</span></a>
   </div>
 </aside>
 
@@ -96,7 +96,7 @@ document.querySelectorAll('[data-slot] img, .hero__photo img, .visit__photo img'
 (() => { const els = document.querySelectorAll('[data-reveal]'); if (!('IntersectionObserver' in window)) { els.forEach((e) => e.classList.add('is-in')); return; } const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { threshold: 0.12 }); els.forEach((e) => io.observe(e)); })();
 (() => { if (!('IntersectionObserver' in window)) return; const mid = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('is-near', e.isIntersecting)), { rootMargin: '-46% 0px -46% 0px' }); document.querySelectorAll('.shot').forEach((e) => mid.observe(e)); })();</script>
 <script>(() => {
-  const D = {"base":"היי, אשמח לקבוע תור","wa":"https://wa.me/?text=","lead":"בוחרים תספורת, יום ותמונה, וההודעה לוואטסאפ נכתבת לבד.","hours":[["09:00 עד 20:00",[0,1,2,3,4]],["08:00 עד 14:00",[5]],["סגור",[6]]],"slot":30};
+  const D = {"base":"היי, אשמח לקבוע תור","wa":"https://wa.me/?text=","lead":"בוחרים תספורת, יום ושעה, וההודעה לוואטסאפ נכתבת לבד.","hours":[["09:00 עד 20:00",[0,1,2,3,4]],["08:00 עד 14:00",[5]],["סגור",[6]]],"slot":30};
   const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
   const names = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'], letters = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
@@ -113,6 +113,7 @@ document.querySelectorAll('[data-slot] img, .hero__photo img, .visit__photo img'
     return dd ? (H1 ? and(D1, H1) : D1) : hh ? (M1 ? and(H1, M1) : H1) : M1 || 'רגע';
   };
   const state = { service: '', day: null, time: '' };
+  let asked = false;   // a send was tried before a day and a time were chosen
   const bar = $('[data-bar]'), msg = $('[data-bar-msg]'), links = $$('a[data-wa]');
   if (!bar) return;
 
@@ -143,7 +144,8 @@ document.querySelectorAll('[data-slot] img, .hero__photo img, .visit__photo img'
   let drawTimes = () => {};
   if (hoursBox && openDays.length) {
     const week = el('div', 'week'), label = el('p', 'week__label', 'באיזה יום נוח לך?'), days = el('div', 'week__days');
-    const tLabel = el('p', 'week__label week__label--time'), times = el('div', 'week__times');
+    const tLabel = el('p', 'week__label week__label--time'), times = el('div', 'week__times'), ask = el('p', 'week__ask');
+    week.id = 'when'; ask.setAttribute('role', 'status'); ask.hidden = true;
     label.id = 'week-l'; days.setAttribute('role', 'group'); days.setAttribute('aria-labelledby', 'week-l');
     tLabel.id = 'time-l'; times.setAttribute('role', 'group'); times.setAttribute('aria-labelledby', 'time-l'); tLabel.hidden = times.hidden = true;
     for (let k = 0; k < 7; k++) {
@@ -168,7 +170,7 @@ document.querySelectorAll('[data-slot] img, .hero__photo img, .visit__photo img'
       });
       tLabel.hidden = times.hidden = false;
     };
-    week.append(label, days, tLabel, times); hoursBox.append(week);
+    week.append(ask, label, days, tLabel, times); hoursBox.append(week);
   }
 
   const big = $('[data-now-big]');
@@ -192,19 +194,31 @@ document.querySelectorAll('[data-slot] img, .hero__photo img, .visit__photo img'
 
   function render() {
     const core = D.base + (state.service ? ' ל' + state.service : '') + (state.day ? ' ' + state.day.phrase : '') + (state.time ? ' בשעה ' + state.time : '');
-    links.forEach((a) => { a.href = D.wa + encodeURIComponent(core); });
+    // the message goes out only with a day and a time: until then every WhatsApp link leads to the picker
+    const ok = ready(), ask = $('.week__ask'), go = $('[data-bar-go]');
+    links.forEach((a) => { if (ok) { a.href = D.wa + encodeURIComponent(core); a.target = '_blank'; } else { a.href = '#when'; a.removeAttribute('target'); } });
     msg.textContent = core;
+    if (go) go.textContent = ok ? 'שליחה' : state.day ? 'לבחירת שעה' : 'לבחירת יום';
+    bar.classList.toggle('is-ready', ok);
+    if (ask) { ask.textContent = state.day ? 'נשאר לבחור שעה, ואז אפשר לשלוח.' : 'קודם בוחרים יום ושעה, ואז אפשר לשלוח.'; ask.hidden = !asked || ok; }
     $$('.price-rows .row').forEach((r) => { const on = !!state.service && r.dataset.service === state.service; r.classList.toggle('is-picked', on); const b = $('.pick', r); if (b) b.setAttribute('aria-pressed', on); });
     $$('.day[data-k]').forEach((b) => b.setAttribute('aria-pressed', !!state.day && Number(b.dataset.k) === state.day.k));
     $$('.day[data-t]').forEach((b) => b.setAttribute('aria-pressed', state.time === b.dataset.t));
     show();
   }
+  function ready() { return !$('#when') || !!(state.day && state.time); }
+  links.forEach((a) => a.addEventListener('click', (e) => {
+    if (ready()) return;
+    e.preventDefault(); asked = true; render();
+    $('#when').scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    const next = $(state.day ? '.day[data-t]' : '.day[data-k]:not(:disabled)'); if (next) next.focus({ preventScroll: true });
+  }));
   function show() {
     const up = !!(state.service || state.day);
     bar.classList.toggle('is-up', up); bar.inert = !up;
     document.documentElement.classList.toggle('has-bar', up);
   }
-  bar.hidden = false; bar.inert = true;
+  bar.hidden = false; bar.inert = true; render();
 })();</script>
 </body>
 </html>
