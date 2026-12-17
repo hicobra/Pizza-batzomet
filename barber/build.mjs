@@ -96,7 +96,7 @@ const title = shop.name ? `${shop.name}, קביעת תור בוואטסאפ` : '
 const description = `${shop.name || 'מספרה'}${shop.address ? ` ב${shop.address}` : ''}: מחירים, שעות פתיחה, כתובת וקביעת תור בוואטסאפ.`;
 
 const priceRows = shop.prices.map(([what, price], i) =>
-  `        <div class="row" data-reveal="side" style="--i:${i + 1}"><dt>${esc(what)}</dt><dd class="num">${price ? `${esc(price)}&nbsp;₪` : fill(`price-${i + 1}`, 'מחיר יתווסף')}</dd></div>`).join('\n');
+  `        <div class="row" data-reveal="side" style="--i:${i + 1}"><dt>${esc(what)}</dt><dd class="num">${price ? `${esc(price)}&nbsp;<span class="cur">₪</span>` : fill(`price-${i + 1}`, 'מחיר יתווסף')}</dd></div>`).join('\n');
 const hourRows = shop.hours.map(([days, when, on = []], i) =>
   `          <div class="row" data-days="${on.join(',')}" data-reveal="side" style="--i:${i + 1}"><dt>${esc(days)}</dt><dd class="num">${or(when, `hours-${i + 1}`, 'שעות יתווספו')}</dd></div>`).join('\n');
 const shots = [1, 2, 3, 4, 5, 6].map((n) => {

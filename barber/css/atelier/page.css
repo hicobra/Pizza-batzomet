@@ -1,5 +1,5 @@
 /* Hallmark · shape: Portfolio Grid, cut to the five sections the brief fixes · genre: editorial · theme: Atelier (deal 1/3, seed simple-one-page-barber-shop-be8a·6d8ff7b7·2026-12-16·r0) · job: book · draw: 0dc12e, its shape and sections swapped for the brief's fixed list
- * hero: Banner · nav: none, the hero is the top of the page · footer: statement · imagery: the owner's photograph of the chair at the top, faded into the paper, its shelves out of focus behind the hours, and six haircut photographs in slots cut-1 to cut-6, each filling its card with its cut's name set on it · motion: one staggered slide-in on scroll, by request · signature: the price list pressed on a cotton card
+ * hero: Banner · nav: none, the hero is the top of the page · footer: statement · imagery: the owner's photograph of the chair at the top, faded into the paper, its shelves out of focus behind the hours, and six haircut photographs in slots cut-1 to cut-6, each filling its card with its cut's name set on it · motion: one staggered slide-in on scroll, by request · signature: the price list set large on a dark board
  * axes: light/roman-serif/cool · posture: restrained · contrast: pass · fold: pass · finish-review: subagent, 4 findings, 4 resolved, gap none · v2.0.0 */
 /* Hallmark · pre-emit critique: P3 H4 E4 S3 R5 V4 · weakest: S, the shop's name, prices and hours are not known yet so the page speaks through its price card and its own section heads; the theme's moving air and sample strips were cut to keep the page still */
 /* Hallmark · waive 83 · the seventh picture is the shop's shelves out of focus behind the hours, a backdrop under type and not a photograph-led section · the owner asked for the hours band to carry the same feeling as the photographed top */
@@ -39,15 +39,20 @@ h1 .fill, .foot__name .fill { display: inline-block; padding: var(--space-sm) va
 .row:first-child { border-top: 0; }
 .row dt, .row dd { margin: 0; }
 
-/* services and prices: the card */
+/* services and prices: the shop's price board, dark, with the list set large and a dotted leader from each name to its price */
 .prices { padding-top: var(--section-gap-s); }
 .prices__in { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); row-gap: var(--space-xl); align-items: start; }
 .prices h2 { grid-column: 1 / span 4; }
-.price-rows { grid-column: 5 / -1; position: relative; padding: var(--space-xl) var(--space-2xl); border-radius: 2px; background: var(--fibre-img) 0 0 / 220px, linear-gradient(160deg, var(--card-lit), var(--color-card) 55%, var(--card-shade)); box-shadow: var(--shadow-card), inset 1px 1px 0 var(--lit); text-shadow: 0 1px 0 var(--lit); }
-.price-rows::before { content: ""; position: absolute; inset: 0.875rem; border: var(--rule-hair) solid var(--color-card-edge); pointer-events: none; }
-.price-rows .row { padding-block: var(--space-lg); border-top-color: var(--color-card-edge); }
-.price-rows dt, .price-rows dd { font: var(--serif-small) var(--text-title)/1.2 var(--font-display); color: var(--color-ink); }
-.price-rows .fill { font: 400 var(--text-sm)/1.6 var(--font-body); }
+.price-rows { grid-column: 5 / -1; position: relative; padding: var(--space-xl) var(--space-2xl); border-radius: 2px; background-color: var(--color-ink); background-image: var(--fibre-img); background-size: 220px; color: var(--color-paper); box-shadow: var(--shadow-card); }
+.price-rows::before { content: ""; position: absolute; inset: var(--space-xs); border: var(--rule-hair) solid color-mix(in oklab, var(--color-paper) 24%, transparent); pointer-events: none; }
+.price-rows .row { gap: 0; margin-inline: calc(-1 * var(--space-md)); padding: var(--space-md); border-top: 0; border-radius: 2px; }
+.price-rows dt, .price-rows dd { font: var(--serif-small) clamp(1.3125rem, 1.6vw + 0.9375rem, 1.75rem)/1.2 var(--font-display); font-synthesis: none; color: var(--color-paper); }
+.price-rows dt { flex: 1; display: flex; align-items: center; min-width: 0; }
+.price-rows dt::after { content: ""; flex: 1; min-width: var(--space-sm); margin-inline: var(--space-sm); border-bottom: 1px dotted color-mix(in oklab, var(--color-paper) 42%, transparent); translate: 0 0.3em; }
+.price-rows dd { font-weight: var(--display-weight); font-size: clamp(1.75rem, 2vw + 1.25rem, 2.5rem); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.price-rows .cur { font-size: 0.55em; }
+.price-rows .fill { font: 400 var(--text-sm)/1.6 var(--font-body); color: var(--color-paper-3); border-color: color-mix(in oklab, var(--color-paper) 45%, transparent); }
+.price-rows :focus-visible { outline-color: var(--color-paper); }
 
 /* the gallery: six prints on thin mats */
 .gallery { padding-top: var(--section-gap-l); }
@@ -105,7 +110,8 @@ h1 .fill, .foot__name .fill { display: inline-block; padding: var(--space-sm) va
 }
 @media (max-width: 40rem) {
   .shots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .price-rows { padding: var(--space-lg) var(--space-xl); }
+  .price-rows { padding: var(--space-xl) var(--space-lg); }
+  .price-rows .row { margin-inline: calc(-1 * var(--space-xs)); padding-inline: var(--space-xs); }
 }
 
 /* the message builder: a service, a day and a photo are tapped where they already sit, and the bar holds the WhatsApp message they make */
@@ -124,7 +130,7 @@ h1 .fill, .foot__name .fill { display: inline-block; padding: var(--space-sm) va
 .week__label { margin: 0 0 var(--space-sm); }
 .week__days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--space-xs); max-width: 30rem; }
 .week__read { min-height: 1.6em; margin: var(--space-sm) 0 0; max-width: none; font-size: var(--text-sm); line-height: 1.6; }
-.day { min-height: 52px; padding: 0; font: inherit; font-size: var(--text-sm); cursor: pointer; transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out); }
+.day { min-height: 52px; padding: 0; font: inherit; font-size: var(--text-sm); cursor: pointer; transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out); }
 .day:disabled { cursor: not-allowed; text-decoration: line-through; }
 .bar { position: fixed; inset-inline: 0; bottom: 0; z-index: var(--z-sticky); translate: 0 110%; visibility: hidden; transition: translate var(--dur-long) var(--ease-out), visibility 0s linear var(--dur-long); }
 .bar.is-up { translate: none; visibility: visible; transition-delay: 0s; }
@@ -140,17 +146,19 @@ h1 .fill, .foot__name .fill { display: inline-block; padding: var(--space-sm) va
 
 /* Atelier's hand: a pencilled ring that fills, a mat that turns to ink, a slip of card for the message */
 .now { font-size: var(--text-md); color: var(--color-muted); }
-.pick::before { border: 1px solid var(--color-pencil); border-radius: 50%; }
-@media (hover: hover) { .pick:hover::before { border-color: var(--color-accent); } }
-.row.is-picked .pick::before { background: var(--color-accent); border-color: var(--color-accent); }
-.row.is-picked dt, .row.is-picked dd { color: var(--color-accent); }
+.pick::before { border: 1px solid var(--color-paper-3); border-radius: 50%; }
+@media (hover: hover) { .price-rows .row:has(.pick:hover):not(.is-picked) { background-color: color-mix(in oklab, var(--color-paper) 9%, transparent); } }
+.row.is-picked .pick::before { background: var(--color-ink); border-color: var(--color-ink); }
+.price-rows .row.is-picked { background-color: var(--color-paper); transform: translateY(calc(-1 * var(--space-2xs))) scale(1.015); }
+.price-rows .row.is-picked dt, .price-rows .row.is-picked dd { color: var(--color-ink); }
+.price-rows .row.is-picked dt::after { border-bottom-color: color-mix(in oklab, var(--color-ink) 45%, transparent); }
 .shot { --shot-pad: 0px; }
 .shot__tag { padding: var(--space-sm); color: var(--color-paper); font: var(--display-weight) var(--text-lead)/1.2 var(--font-display); font-synthesis: none; }
 .shot.is-picked { outline: 2px solid var(--color-ink); outline-offset: 2px; }
-/* the chosen photograph lifts off the page a little, so the press shows */
-.js .shot[data-reveal] { transition: opacity var(--dur-reveal) var(--ease-out) calc(var(--i, 0) * var(--reveal-step)), translate var(--dur-reveal) var(--ease-out) calc(var(--i, 0) * var(--reveal-step)), scale var(--dur-reveal) var(--ease-out) calc(var(--i, 0) * var(--reveal-step)), transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out); }
+/* whatever is chosen lifts a little, so the press shows: a photograph, a row of the price board, a day */
+.js .shot[data-reveal], .js .price-rows .row[data-reveal] { transition: opacity var(--dur-reveal) var(--ease-out) calc(var(--i, 0) * var(--reveal-step)), translate var(--dur-reveal) var(--ease-out) calc(var(--i, 0) * var(--reveal-step)), scale var(--dur-reveal) var(--ease-out) calc(var(--i, 0) * var(--reveal-step)), transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out); }
 .shot.is-picked { z-index: 1; transform: translateY(calc(-1 * var(--space-xs))) scale(1.02); box-shadow: 0 var(--space-md) var(--space-lg) color-mix(in oklab, var(--color-ink) 30%, transparent); }
-@media (prefers-reduced-motion: reduce) { .js .shot[data-reveal] { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .js .shot[data-reveal], .js .price-rows .row[data-reveal], .day { transition: none; } }
 .shot__pick:focus-visible { outline-color: var(--color-paper); outline-offset: -4px; }
 .week__label { color: var(--color-muted); }
 .day { border: 1px solid var(--color-pencil); border-radius: var(--radius-pill); background: transparent; color: var(--color-ink); }
@@ -196,7 +204,7 @@ h1 .fill, .foot__name .fill { display: inline-block; padding: var(--space-sm) va
 .visit .week__label { color: var(--color-paper-3); }
 .visit .day { border-color: color-mix(in oklab, var(--color-paper) 50%, transparent); color: var(--color-paper); }
 @media (hover: hover) { .visit .day:hover:not(:disabled) { border-color: var(--color-paper); } }
-.visit .day[aria-pressed="true"], .visit .day[aria-pressed="true"]:hover { background: var(--color-paper); border-color: var(--color-paper); color: var(--color-ink); }
+.visit .day[aria-pressed="true"], .visit .day[aria-pressed="true"]:hover { background: var(--color-paper); border-color: var(--color-paper); color: var(--color-ink); transform: translateY(calc(-1 * var(--space-2xs))) scale(1.04); }
 .visit .day:disabled { border-color: color-mix(in oklab, var(--color-paper) 18%, transparent); color: color-mix(in oklab, var(--color-paper) 62%, var(--color-ink)); }
 .visit__photo { position: absolute; inset: calc(var(--visit-fade) * 0.6) 0 auto 0; z-index: -1; margin: 0; block-size: min(32rem, 62%); overflow: hidden; -webkit-mask-image: linear-gradient(to bottom, transparent, var(--color-ink) 34%, transparent 94%); mask-image: linear-gradient(to bottom, transparent, var(--color-ink) 34%, transparent 94%); }
 /* the lamps: the room is dim while the shop is shut, warms over the three hours before the door opens, and is lit while it is open */
