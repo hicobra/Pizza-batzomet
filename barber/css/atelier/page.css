@@ -65,8 +65,8 @@ h1 .fill, .foot__name .fill { display: inline-block; padding: var(--space-sm) va
 /* one grade over six photographs from six places, so they read as one set; the chosen one comes back in full colour */
 .shot img { filter: sepia(0.34) saturate(0.72) contrast(1.04) brightness(0.96); transition: filter var(--dur-reveal) var(--ease-out); }
 /* a photograph comes into full colour while it crosses the middle of the screen, and when it is the chosen one */
-.shot.is-near img, .shot.is-picked img { filter: none; }
-@media (hover: hover) { .shot:has(.shot__pick:hover) img { filter: none; } }
+.shot.is-near img { filter: none; }
+@media (hover: hover) { .shot:hover img { filter: none; } }
 @media (prefers-reduced-motion: reduce) { .shot img { transition: none; } }
 
 /* hours and the place: a timetable on the darker paper */
@@ -122,8 +122,6 @@ h1 .fill, .foot__name .fill { display: inline-block; padding: var(--space-sm) va
 .pick::after { content: ""; position: absolute; inset: 0; }
 .pick::before { content: ""; flex: none; inline-size: 0.62em; block-size: 0.62em; box-sizing: border-box; transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out); }
 .shot { position: relative; }
-.shot__pick { position: absolute; inset-inline: var(--shot-pad, 0); bottom: var(--shot-pad, 0); z-index: 2; display: flex; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
-.shot__pick::after { content: ""; position: absolute; inset-inline: 0; bottom: 0; aspect-ratio: 4 / 5; }
 .shot__tag { flex: 1; display: flex; align-items: center; padding: var(--space-xs) var(--space-sm); font-size: var(--text-sm); line-height: 1.4; text-align: start; transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out); }
 .shot > .shot__tag { position: absolute; inset-inline: var(--shot-pad, 0); bottom: var(--shot-pad, 0); z-index: 2; min-height: 44px; }
 .week { margin-top: var(--space-xl); }
@@ -141,8 +139,6 @@ h1 .fill, .foot__name .fill { display: inline-block; padding: var(--space-sm) va
 .bar { position: fixed; inset-inline: 0; bottom: 0; z-index: var(--z-sticky); translate: 0 110%; visibility: hidden; transition: translate var(--dur-long) var(--ease-out), visibility 0s linear var(--dur-long); }
 .bar.is-up { translate: none; visibility: visible; transition-delay: 0s; }
 .bar__in { display: flex; align-items: center; gap: var(--space-md); padding-block: var(--space-sm) max(var(--space-sm), env(safe-area-inset-bottom)); }
-.bar__thumb { flex: none; inline-size: 40px; block-size: 50px; object-fit: cover; }
-.bar__thumb[hidden] { display: none; }
 .bar__msg { flex: 1; min-width: 0; margin: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; font-size: var(--text-sm); line-height: 1.35; }
 .bar__btn { flex: none; min-height: 48px; padding-inline: var(--space-lg); }
 .bar__long { display: none; }
@@ -160,12 +156,9 @@ h1 .fill, .foot__name .fill { display: inline-block; padding: var(--space-sm) va
 .price-rows .row.is-picked dt::after { border-bottom-color: color-mix(in oklab, var(--color-ink) 45%, transparent); }
 .shot { --shot-pad: 0px; }
 .shot__tag { padding: var(--space-sm); color: var(--color-paper); font: var(--display-weight) var(--text-lead)/1.2 var(--font-display); font-synthesis: none; }
-.shot.is-picked { outline: 2px solid var(--color-ink); outline-offset: 2px; }
-/* whatever is chosen lifts a little, so the press shows: a photograph, a row of the price board, a day */
-.js .shot[data-reveal], .js .price-rows .row[data-reveal] { transition: opacity var(--dur-reveal) var(--ease-out) calc(var(--i, 0) * var(--reveal-step)), translate var(--dur-reveal) var(--ease-out) calc(var(--i, 0) * var(--reveal-step)), scale var(--dur-reveal) var(--ease-out) calc(var(--i, 0) * var(--reveal-step)), transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out); }
-.shot.is-picked { z-index: 1; transform: translateY(calc(-1 * var(--space-xs))) scale(1.02); box-shadow: 0 var(--space-md) var(--space-lg) color-mix(in oklab, var(--color-ink) 30%, transparent); }
-@media (prefers-reduced-motion: reduce) { .js .shot[data-reveal], .js .price-rows .row[data-reveal], .day { transition: none; } }
-.shot__pick:focus-visible { outline-color: var(--color-paper); outline-offset: -4px; }
+/* whatever is chosen lifts a little, so the press shows: a row of the price board, a day, a time */
+.js .price-rows .row[data-reveal] { transition: opacity var(--dur-reveal) var(--ease-out) calc(var(--i, 0) * var(--reveal-step)), translate var(--dur-reveal) var(--ease-out) calc(var(--i, 0) * var(--reveal-step)), scale var(--dur-reveal) var(--ease-out) calc(var(--i, 0) * var(--reveal-step)), transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out); }
+@media (prefers-reduced-motion: reduce) { .js .price-rows .row[data-reveal], .day { transition: none; } }
 .week__label { color: var(--color-muted); }
 .day { border: 1px solid var(--color-pencil); border-radius: var(--radius-pill); background: transparent; color: var(--color-ink); }
 @media (hover: hover) { .day:hover:not(:disabled) { border-color: var(--color-ink); } }
@@ -173,7 +166,6 @@ h1 .fill, .foot__name .fill { display: inline-block; padding: var(--space-sm) va
 .day:disabled { border-color: var(--color-rule); color: var(--color-muted); }
 .bar { background: var(--color-card); border-top: 1px solid var(--color-card-edge); box-shadow: 0 -10px 30px -18px color-mix(in oklab, var(--color-ink) 45%, transparent); }
 .bar__msg { color: var(--color-ink); font-family: var(--font-display); }
-.bar__thumb { outline: 1px solid var(--color-card-edge); }
 
 /* the photograph at the top: printed into the paper, and gone by the time the words start */
 .hero__photo { position: relative; z-index: -1; margin: 0; inline-size: 100%; aspect-ratio: 3 / 2; max-height: 40vh; overflow: hidden; mix-blend-mode: multiply; -webkit-mask-image: linear-gradient(to bottom, var(--color-ink) 38%, transparent 94%); mask-image: linear-gradient(to bottom, var(--color-ink) 38%, transparent 94%); }
@@ -189,8 +181,6 @@ h1 .fill, .foot__name .fill { display: inline-block; padding: var(--space-sm) va
 
 /* the cut's name on each print, with the same pencilled ring as the price list */
 .shot__tag { gap: var(--space-xs); }
-.shot__pick .shot__tag::before { content: ""; flex: none; inline-size: 0.62em; block-size: 0.62em; border: 1px solid var(--color-paper); border-radius: 50%; }
-.shot.is-picked .shot__tag::before { background: var(--color-paper); border-color: var(--color-paper); }
 
 /* hours and place: the state of the door right now, set large */
 .visit__now { grid-column: 1 / -1; margin: 0; max-width: none; font: var(--display-weight) var(--text-display-s)/1.08 var(--font-display); font-synthesis: none; letter-spacing: var(--tracking-display); overflow-wrap: break-word; min-width: 0; }

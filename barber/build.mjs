@@ -38,7 +38,7 @@ const photoAlts = [
   'תספורת ילדים עם פייד נמוך ושיער בהיר, מבט מהצד',
 ];
 
-// The name of the cut on each gallery photo, in the same order. It shows on the photo and goes into the message.
+// The name of the cut on each gallery photo, in the same order. It shows on the photo.
 const photoNames = [
   'קצר עם דירוג בינוני',
   'פוני קצר, דירוג גבוה',
@@ -115,7 +115,7 @@ document.querySelectorAll('[data-slot] img, .hero__photo img, .visit__photo img'
 (() => { if (!('IntersectionObserver' in window)) return; const mid = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('is-near', e.isIntersecting)), { rootMargin: '-46% 0px -46% 0px' }); document.querySelectorAll('.shot').forEach((e) => mid.observe(e)); })();</script>`;
 
 
-// The message builder: a service, a day and a photo are tapped where they already sit on the page,
+// The message builder: a service, a day and a time are tapped where they already sit on the page,
 // and every WhatsApp link carries the message they make. Without script the page is the plain one.
 const builderData = { base: waBase, wa: waRoot, lead: leadBuilder, hours: shop.hours.map(([, when, on = []]) => [when, on]), slot: shop.slot || 30 };
 const builderScript = `<script>(() => {
@@ -135,9 +135,8 @@ const builderScript = `<script>(() => {
     const D1 = dd && count(dd, 'יום', 'יומיים', 'ימים'), H1 = hh && count(hh, 'שעה', 'שעתיים', 'שעות'), M1 = mm && count(mm, 'דקה', 'שתי דקות', 'דקות');
     return dd ? (H1 ? and(D1, H1) : D1) : hh ? (M1 ? and(H1, M1) : H1) : M1 || 'רגע';
   };
-  const state = { service: '', day: null, time: '', photo: 0 };
+  const state = { service: '', day: null, time: '' };
   const bar = $('[data-bar]'), msg = $('[data-bar-msg]'), links = $$('a[data-wa]');
-  const thumb = el('img', 'bar__thumb'); thumb.alt = ''; thumb.width = 40; thumb.height = 50;
   if (!bar) return;
 
   const lead = $('[data-lead]'); if (lead) lead.textContent = D.lead;
@@ -157,16 +156,6 @@ const builderScript = `<script>(() => {
     b.type = 'button'; b.setAttribute('aria-pressed', 'false'); row.dataset.service = name;
     dt.textContent = ''; dt.append(b);
     b.addEventListener('click', () => { state.service = state.service === name ? '' : name; render(); });
-  });
-
-  $$('.shot').forEach((li, i) => {
-    const img = $('img', li); if (!img) return;
-    const n = i + 1, b = el('button', 'shot__pick'), tag = $('.shot__tag', li) || el('span', 'shot__tag', 'אני רוצה כזה');
-    const cut = tag.textContent;
-    b.type = 'button'; b.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-label', 'אני רוצה כזה: ' + cut); b.append(tag);
-    li.dataset.photo = n; li.dataset.cut = cut; li.append(b);
-    img.addEventListener('error', () => { b.remove(); if (state.photo === n) { state.photo = 0; render(); } }, { once: true });
-    b.addEventListener('click', () => { state.photo = state.photo === n ? 0 : n; render(); });
   });
 
   const hoursBox = $('.visit__hours'), visit = $('.visit');
@@ -226,20 +215,15 @@ const builderScript = `<script>(() => {
 
   function render() {
     const core = D.base + (state.service ? ' ל' + state.service : '') + (state.day ? ' ' + state.day.phrase : '') + (state.time ? ' בשעה ' + state.time : '');
-    const cut = state.photo ? ($('.shot[data-photo="' + state.photo + '"]') || {}).dataset.cut || '' : '';
-    const named = cut && cut !== 'אני רוצה כזה';
-    const full = core + (state.photo ? '. אני רוצה ' + (named ? cut + ', ' : '') + 'כמו בתמונה הזאת: ' + new URL('photos/cut-' + state.photo + '.jpg', location.href).href : '');
-    links.forEach((a) => { a.href = D.wa + encodeURIComponent(full); });
-    msg.textContent = core + (state.photo ? (named ? '. ' + cut : '') + ', כמו בתמונה' : '');
-    if (state.photo) { thumb.src = 'photos/cut-' + state.photo + '.jpg'; msg.before(thumb); } else thumb.remove();
+    links.forEach((a) => { a.href = D.wa + encodeURIComponent(core); });
+    msg.textContent = core;
     $$('.price-rows .row').forEach((r) => { const on = !!state.service && r.dataset.service === state.service; r.classList.toggle('is-picked', on); const b = $('.pick', r); if (b) b.setAttribute('aria-pressed', on); });
-    $$('.shot').forEach((li) => { const on = !!state.photo && Number(li.dataset.photo) === state.photo; li.classList.toggle('is-picked', on); const b = $('.shot__pick', li); if (b) b.setAttribute('aria-pressed', on); });
     $$('.day[data-k]').forEach((b) => b.setAttribute('aria-pressed', !!state.day && Number(b.dataset.k) === state.day.k));
     $$('.day[data-t]').forEach((b) => b.setAttribute('aria-pressed', state.time === b.dataset.t));
     show();
   }
   function show() {
-    const up = !!(state.service || state.day || state.photo);
+    const up = !!(state.service || state.day);
     bar.classList.toggle('is-up', up); bar.inert = !up;
     document.documentElement.classList.toggle('has-bar', up);
   }

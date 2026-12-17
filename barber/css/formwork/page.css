@@ -105,8 +105,6 @@ h1 .fill, .foot__name .fill { display: inline-block; padding: var(--space-sm) va
 .pick::after { content: ""; position: absolute; inset: 0; }
 .pick::before { content: ""; flex: none; inline-size: 0.62em; block-size: 0.62em; box-sizing: border-box; transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out); }
 .shot { position: relative; }
-.shot__pick { position: absolute; inset-inline: var(--shot-pad, 0); bottom: var(--shot-pad, 0); z-index: 2; display: flex; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
-.shot__pick::after { content: ""; position: absolute; inset-inline: 0; bottom: 0; aspect-ratio: 4 / 5; }
 .shot__tag { flex: 1; display: flex; align-items: center; padding: var(--space-xs) var(--space-sm); font-size: var(--text-sm); line-height: 1.4; text-align: start; transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out); }
 .shot > .shot__tag { position: absolute; inset-inline: var(--shot-pad, 0); bottom: var(--shot-pad, 0); z-index: 2; min-height: 44px; }
 .week { margin-top: var(--space-xl); }
@@ -124,8 +122,6 @@ h1 .fill, .foot__name .fill { display: inline-block; padding: var(--space-sm) va
 .bar { position: fixed; inset-inline: 0; bottom: 0; z-index: var(--z-sticky); translate: 0 110%; visibility: hidden; transition: translate var(--dur-long) var(--ease-out), visibility 0s linear var(--dur-long); }
 .bar.is-up { translate: none; visibility: visible; transition-delay: 0s; }
 .bar__in { display: flex; align-items: center; gap: var(--space-md); padding-block: var(--space-sm) max(var(--space-sm), env(safe-area-inset-bottom)); }
-.bar__thumb { flex: none; inline-size: 40px; block-size: 50px; object-fit: cover; }
-.bar__thumb[hidden] { display: none; }
 .bar__msg { flex: 1; min-width: 0; margin: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; font-size: var(--text-sm); line-height: 1.35; }
 .bar__btn { flex: none; min-height: 48px; padding-inline: var(--space-lg); }
 .bar__long { display: none; }
@@ -139,11 +135,7 @@ h1 .fill, .foot__name .fill { display: inline-block; padding: var(--space-sm) va
 @media (hover: hover) { .pick:hover::before { background: color-mix(in oklab, var(--color-accent) 45%, transparent); } }
 .row.is-picked .pick::before { background: var(--color-accent); }
 .row.is-picked dd { text-decoration: underline; text-decoration-color: var(--color-accent); text-decoration-thickness: 4px; text-underline-offset: 0.2em; }
-.shot { transition: box-shadow var(--dur-short) var(--ease-out); }
 .shot__tag { background: var(--color-plate); color: var(--color-ink); border: 2px solid var(--color-ink); font: 500 var(--text-sm)/1.4 var(--font-body); }
-@media (hover: hover) { .shot__pick:hover .shot__tag { background: color-mix(in oklab, var(--color-accent) 45%, var(--color-plate)); } }
-.shot.is-picked { box-shadow: var(--shadow-card); }
-.shot.is-picked .shot__tag { background: var(--color-accent); color: var(--color-accent-ink); }
 .week__label { font-weight: 500; color: var(--color-ink); }
 .day { border: 2px solid var(--color-ink); background: var(--color-plate); color: var(--color-ink); font-weight: 500; }
 @media (hover: hover) { .day:hover:not(:disabled) { background: color-mix(in oklab, var(--color-accent) 45%, var(--color-plate)); } }
@@ -154,7 +146,6 @@ h1 .fill, .foot__name .fill { display: inline-block; padding: var(--space-sm) va
 .bar__btn { font-size: var(--text-lg); box-shadow: none; }
 .bar__btn:active { translate: none; }
 .bar :focus-visible { outline-color: var(--color-accent); }
-.bar__thumb { outline: 2px solid var(--color-plate-ink); filter: saturate(0) contrast(1.35) brightness(1.08); }
 
 /* hours and place: the state of the door right now, set large */
 .visit__now { grid-column: 1 / -1; margin: 0; max-width: none; font: var(--display-weight) var(--text-display-s)/1.08 var(--font-display); font-synthesis: none; letter-spacing: var(--tracking-display); overflow-wrap: break-word; min-width: 0; }
