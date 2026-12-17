@@ -129,7 +129,13 @@ h1 .fill, .foot__name .fill { display: inline-block; padding: var(--space-sm) va
 .week { margin-top: var(--space-xl); }
 .week__label { margin: 0 0 var(--space-sm); }
 .week__days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--space-xs); max-width: 30rem; }
-.week__read { min-height: 1.6em; margin: var(--space-sm) 0 0; max-width: none; font-size: var(--text-sm); line-height: 1.6; }
+/* the times of the chosen day, shown once a day is picked */
+.week__label--time { margin-top: var(--space-lg); }
+.week__times { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-xs); max-width: 30rem; animation: times-in var(--dur-long) var(--ease-out); }
+.week__label[hidden], .week__times[hidden] { display: none; }
+.day[data-t] { min-height: 44px; font-variant-numeric: tabular-nums; }
+@keyframes times-in { from { opacity: 0; translate: 0 var(--space-xs); } }
+@media (prefers-reduced-motion: reduce) { .week__times { animation: none; } }
 .day { min-height: 52px; padding: 0; font: inherit; font-size: var(--text-sm); cursor: pointer; transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out); }
 .day:disabled { cursor: not-allowed; text-decoration: line-through; }
 .bar { position: fixed; inset-inline: 0; bottom: 0; z-index: var(--z-sticky); translate: 0 110%; visibility: hidden; transition: translate var(--dur-long) var(--ease-out), visibility 0s linear var(--dur-long); }
@@ -211,4 +217,3 @@ h1 .fill, .foot__name .fill { display: inline-block; padding: var(--space-sm) va
 .visit__photo img { inline-size: 100%; block-size: 100%; object-fit: cover; opacity: calc(0.46 + 0.3 * var(--glow, 0.8)); filter: sepia(0.4) saturate(0.9) brightness(calc(0.56 + 0.26 * var(--glow, 0.8))); transition: opacity var(--dur-reveal) var(--ease-out), filter var(--dur-reveal) var(--ease-out); }
 @media (prefers-reduced-motion: reduce) { .visit__photo img { transition: none; } }
 .js .visit__photo[data-reveal] { transition-duration: calc(var(--dur-reveal) * 2); }
-.week__read { color: var(--color-paper-3); }

@@ -24,6 +24,7 @@ const shop = {
     ['שישי וערבי חג', '08:00 עד 14:00', [5]],
     ['שבת', 'סגור', [6]],
   ],
+  slot: 30,          // minutes between appointments: the times offered once a day is picked
 };
 
 // One short description per gallery photo, photos/cut-1.jpg to cut-6.jpg, for screen readers.
@@ -116,7 +117,7 @@ document.querySelectorAll('[data-slot] img, .hero__photo img, .visit__photo img'
 
 // The message builder: a service, a day and a photo are tapped where they already sit on the page,
 // and every WhatsApp link carries the message they make. Without script the page is the plain one.
-const builderData = { base: waBase, wa: waRoot, lead: leadBuilder, hours: shop.hours.map(([, when, on = []]) => [when, on]) };
+const builderData = { base: waBase, wa: waRoot, lead: leadBuilder, hours: shop.hours.map(([, when, on = []]) => [when, on]), slot: shop.slot || 30 };
 const builderScript = `<script>(() => {
   const D = ${JSON.stringify(builderData)};
   const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
@@ -134,7 +135,7 @@ const builderScript = `<script>(() => {
     const D1 = dd && count(dd, 'יום', 'יומיים', 'ימים'), H1 = hh && count(hh, 'שעה', 'שעתיים', 'שעות'), M1 = mm && count(mm, 'דקה', 'שתי דקות', 'דקות');
     return dd ? (H1 ? and(D1, H1) : D1) : hh ? (M1 ? and(H1, M1) : H1) : M1 || 'רגע';
   };
-  const state = { service: '', day: null, photo: 0 };
+  const state = { service: '', day: null, time: '', photo: 0 };
   const bar = $('[data-bar]'), msg = $('[data-bar-msg]'), links = $$('a[data-wa]');
   const thumb = el('img', 'bar__thumb'); thumb.alt = ''; thumb.width = 40; thumb.height = 50;
   if (!bar) return;
@@ -170,18 +171,38 @@ const builderScript = `<script>(() => {
 
   const hoursBox = $('.visit__hours'), visit = $('.visit');
   const openDays = byDay.filter(Boolean);
+  const hhmm = (t) => String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
+  // the times a day offers: every slot from opening to one slot before closing, and for today only the ones still ahead
+  const slots = (k, d) => { const h = byDay[d], out = []; if (!h) return out; for (let t = mins(h[0]); t + D.slot <= mins(h[1]); t += D.slot) if (k > 0 || t > now) out.push(hhmm(t)); return out; };
+  let drawTimes = () => {};
   if (hoursBox && openDays.length) {
-    const week = el('div', 'week'), label = el('p', 'week__label', 'באיזה יום נוח לך?'), days = el('div', 'week__days'), read = el('p', 'week__read');
+    const week = el('div', 'week'), label = el('p', 'week__label', 'באיזה יום נוח לך?'), days = el('div', 'week__days');
+    const tLabel = el('p', 'week__label week__label--time'), times = el('div', 'week__times');
     label.id = 'week-l'; days.setAttribute('role', 'group'); days.setAttribute('aria-labelledby', 'week-l');
+    tLabel.id = 'time-l'; times.setAttribute('role', 'group'); times.setAttribute('aria-labelledby', 'time-l'); tLabel.hidden = times.hidden = true;
     for (let k = 0; k < 7; k++) {
-      const d = (today + k) % 7, h = byDay[d], open = h && (k > 0 || now < mins(h[1]));
+      const d = (today + k) % 7, h = byDay[d], open = slots(k, d).length > 0;
       const b = el('button', 'day', k === 0 ? 'היום' : k === 1 ? 'מחר' : letters[d]);
       b.type = 'button'; b.dataset.k = k; b.disabled = !open; b.setAttribute('aria-pressed', 'false');
       b.setAttribute('aria-label', (k === 0 ? 'היום, ' : k === 1 ? 'מחר, ' : '') + 'יום ' + names[d] + (open ? ', ' + h[0] + ' עד ' + h[1] : ', סגור'));
-      b.addEventListener('click', () => { state.day = state.day && state.day.k === k ? null : { k, phrase: k === 0 ? 'היום' : k === 1 ? 'מחר' : 'ביום ' + names[d], read: 'יום ' + names[d] + ', ' + h[0] + ' עד ' + h[1] }; render(); });
+      b.addEventListener('click', () => { state.day = state.day && state.day.k === k ? null : { k, d, phrase: k === 0 ? 'היום' : k === 1 ? 'מחר' : 'ביום ' + names[d] }; drawTimes(); render(); });
       days.append(b);
     }
-    week.append(label, days, read); hoursBox.append(week);
+    drawTimes = () => {
+      times.textContent = '';
+      if (!state.day) { state.time = ''; tLabel.hidden = times.hidden = true; return; }
+      const list = slots(state.day.k, state.day.d);
+      if (!list.includes(state.time)) state.time = '';
+      tLabel.textContent = 'באיזו שעה ' + state.day.phrase + '?';
+      list.forEach((t) => {
+        const b = el('button', 'day', t);
+        b.type = 'button'; b.dataset.t = t; b.setAttribute('aria-pressed', 'false');
+        b.addEventListener('click', () => { state.time = state.time === t ? '' : t; render(); });
+        times.append(b);
+      });
+      tLabel.hidden = times.hidden = false;
+    };
+    week.append(label, days, tLabel, times); hoursBox.append(week);
   }
 
   const big = $('[data-now-big]');
@@ -204,7 +225,7 @@ const builderScript = `<script>(() => {
   }
 
   function render() {
-    const core = D.base + (state.service ? ' ל' + state.service : '') + (state.day ? ' ' + state.day.phrase : '');
+    const core = D.base + (state.service ? ' ל' + state.service : '') + (state.day ? ' ' + state.day.phrase : '') + (state.time ? ' בשעה ' + state.time : '');
     const cut = state.photo ? ($('.shot[data-photo="' + state.photo + '"]') || {}).dataset.cut || '' : '';
     const named = cut && cut !== 'אני רוצה כזה';
     const full = core + (state.photo ? '. אני רוצה ' + (named ? cut + ', ' : '') + 'כמו בתמונה הזאת: ' + new URL('photos/cut-' + state.photo + '.jpg', location.href).href : '');
@@ -213,8 +234,8 @@ const builderScript = `<script>(() => {
     if (state.photo) { thumb.src = 'photos/cut-' + state.photo + '.jpg'; msg.before(thumb); } else thumb.remove();
     $$('.price-rows .row').forEach((r) => { const on = !!state.service && r.dataset.service === state.service; r.classList.toggle('is-picked', on); const b = $('.pick', r); if (b) b.setAttribute('aria-pressed', on); });
     $$('.shot').forEach((li) => { const on = !!state.photo && Number(li.dataset.photo) === state.photo; li.classList.toggle('is-picked', on); const b = $('.shot__pick', li); if (b) b.setAttribute('aria-pressed', on); });
-    $$('.day').forEach((b) => { const on = !!state.day && Number(b.dataset.k) === state.day.k; b.setAttribute('aria-pressed', on); });
-    const read = $('.week__read'); if (read) read.textContent = state.day ? state.day.read : '';
+    $$('.day[data-k]').forEach((b) => b.setAttribute('aria-pressed', !!state.day && Number(b.dataset.k) === state.day.k));
+    $$('.day[data-t]').forEach((b) => b.setAttribute('aria-pressed', state.time === b.dataset.t));
     show();
   }
   function show() {
