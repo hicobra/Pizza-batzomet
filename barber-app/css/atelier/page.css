@@ -1,0 +1,302 @@
+/* Hallmark · shape: Portfolio Grid, cut to the five sections the brief fixes · genre: editorial · theme: Atelier (deal 1/3, seed simple-one-page-barber-shop-be8a·6d8ff7b7·2026-12-16·r0) · job: book · draw: 0dc12e, its shape and sections swapped for the brief's fixed list
+ * hero: Banner · nav: none, the hero is the top of the page · footer: statement · imagery: the owner's photograph of the chair at the top, faded into the paper, its shelves out of focus behind the hours, and six haircut photographs in slots cut-1 to cut-6, each filling its card with its cut's name set on it · motion: one staggered slide-in on scroll, by request · signature: the price list set large on a dark board
+ * axes: light/roman-serif/cool · posture: restrained · contrast: pass · fold: pass · finish-review: subagent, 4 findings, 4 resolved, gap none · v2.0.0 */
+/* Hallmark · pre-emit critique: P3 H4 E4 S3 R5 V4 · weakest: S, the shop's name, prices and hours are not known yet so the page speaks through its price card and its own section heads; the theme's moving air and sample strips were cut to keep the page still */
+/* Hallmark · waive 83 · the seventh picture is the shop's shelves out of focus behind the hours, a backdrop under type and not a photograph-led section · the owner asked for the hours band to carry the same feeling as the photographed top */
+@import url("./tokens.css");
+@import url("./base.css");
+
+body { color: var(--color-ink-2); line-height: 1.6; }
+h1, h2, h3 { color: var(--color-ink); }
+h3 { font-weight: var(--serif-small); }
+
+.skip { position: absolute; inset-inline-start: var(--space-md); top: calc(-1 * var(--space-3xl)); z-index: var(--z-toast); padding: var(--space-xs) var(--space-md); background: var(--color-ink); color: var(--color-paper); }
+.skip:focus-visible { top: var(--space-md); }
+
+.fill { padding: 0.3em 0.5em; border: 1px dashed color-mix(in oklch, var(--color-muted) 70%, transparent); border-radius: var(--radius-pill); color: var(--color-muted); font-family: var(--font-body); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+h1 .fill, .foot__name .fill { display: inline-block; padding: var(--space-sm) var(--space-lg); font-family: inherit; line-height: 1.15; }
+
+/* the top */
+.hero { position: relative; isolation: isolate; background: var(--color-paper-2); border-bottom: var(--rule-hair) solid var(--color-rule); }
+.hero::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background-image: var(--grain-img); background-size: 180px 180px; opacity: var(--grain-opacity); mix-blend-mode: multiply; }
+.hero__in { display: grid; justify-items: start; gap: var(--space-lg); padding-block: var(--section-gap-s) calc(var(--section-gap-s) * 1.25); }
+.hero__act { margin-top: var(--space-md); }
+@media (min-width: 60rem) {
+  .hero__in { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: var(--space-2xl); row-gap: var(--space-lg); align-items: end; }
+  .hero h1 { grid-row: 1 / span 2; align-self: center; }
+  .hero .lead, .hero__act { grid-column: 2; }
+  .hero__act { margin-top: 0; }
+}
+
+.btn { display: inline-flex; align-items: center; min-height: 52px; padding: 0 var(--space-lg); border: var(--rule-hair) solid var(--color-ink); border-radius: var(--radius-pill); background: transparent; color: var(--color-ink); font: 400 var(--text-lead)/1 var(--font-body); white-space: nowrap; text-decoration: none; cursor: pointer; transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out); }
+.btn:hover { background: var(--color-ink); color: var(--color-paper); }
+.btn:active { background: var(--color-ink-2); color: var(--color-paper); }
+.btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+
+/* rows shared by the price card, the hours and the footer */
+.rows, .foot__rows { margin: 0; }
+.row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-lg); padding-block: var(--space-md); border-top: var(--rule-hair) solid var(--color-rule); }
+.row:first-child { border-top: 0; }
+.row dt, .row dd { margin: 0; }
+
+/* services and prices: the shop's price board, dark, with the list set large and a dotted leader from each name to its price */
+.prices { padding-top: var(--section-gap-s); }
+.prices__in { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); row-gap: var(--space-xl); align-items: start; }
+.prices h2 { grid-column: 1 / span 4; }
+.price-rows { grid-column: 5 / -1; position: relative; padding: var(--space-xl) var(--space-2xl); border-radius: 2px; background-color: var(--color-ink); background-image: var(--fibre-img); background-size: 220px; color: var(--color-paper); box-shadow: var(--shadow-card); }
+.price-rows::before { content: ""; position: absolute; inset: var(--space-xs); border: var(--rule-hair) solid color-mix(in oklab, var(--color-paper) 24%, transparent); pointer-events: none; }
+.price-rows .row { gap: 0; margin-inline: calc(-1 * var(--space-md)); padding: var(--space-md); border-top: 0; border-radius: 2px; }
+.price-rows dt, .price-rows dd { font: var(--serif-small) clamp(1.3125rem, 1.6vw + 0.9375rem, 1.75rem)/1.2 var(--font-display); font-synthesis: none; color: var(--color-paper); }
+.price-rows dt { flex: 1; display: flex; align-items: center; min-width: 0; }
+.price-rows dt::after { content: ""; flex: 1; min-width: var(--space-sm); margin-inline: var(--space-sm); border-bottom: 1px dotted color-mix(in oklab, var(--color-paper) 42%, transparent); translate: 0 0.3em; }
+.price-rows dd { font-weight: var(--display-weight); font-size: clamp(1.75rem, 2vw + 1.25rem, 2.5rem); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.price-rows .cur { font-size: 0.55em; }
+.price-rows .fill { font: 400 var(--text-sm)/1.6 var(--font-body); color: var(--color-paper-3); border-color: color-mix(in oklab, var(--color-paper) 45%, transparent); }
+.price-rows :focus-visible { outline-color: var(--color-paper); }
+
+/* the gallery: six prints on thin mats */
+.gallery { padding-top: var(--section-gap-l); }
+.gallery__in { display: grid; gap: var(--space-2xl); }
+.shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-columns); margin: 0; padding: 0; list-style: none; }
+.shot { border-radius: 2px; background: var(--color-ink); }
+.shot figure { position: relative; margin: 0; aspect-ratio: 4 / 5; border-radius: 2px; overflow: hidden; }
+/* a dark foot inside each photograph, for the cut's name to stand on */
+.shot figure::after { content: ""; position: absolute; inset: auto 0 0 0; z-index: 1; block-size: 46%; background-image: linear-gradient(to top, color-mix(in oklab, var(--color-ink) 92%, transparent), color-mix(in oklab, var(--color-ink) 55%, transparent) 45%, transparent); pointer-events: none; }
+/* one grade over six photographs from six places, so they read as one set; the chosen one comes back in full colour */
+.shot img { filter: sepia(0.34) saturate(0.72) contrast(1.04) brightness(0.96); transition: filter var(--dur-reveal) var(--ease-out); }
+/* a photograph comes into full colour while it crosses the middle of the screen, and when it is the chosen one */
+.shot.is-near img { filter: none; }
+@media (hover: hover) { .shot:hover img { filter: none; } }
+@media (prefers-reduced-motion: reduce) { .shot img { transition: none; } }
+
+/* hours and the place: a timetable on the darker paper */
+.visit { position: relative; isolation: isolate; margin-top: var(--space-xl); padding-block: calc(var(--visit-fade) + var(--space-2xl)) var(--space-3xl); background-color: var(--color-ink); color: var(--color-paper-2); --visit-fade: 11rem; }
+.visit::before { content: ""; position: absolute; inset: 0 0 auto 0; z-index: -1; block-size: var(--visit-fade); background-image: linear-gradient(to bottom, var(--color-paper), color-mix(in oklab, var(--color-paper) 78%, transparent) calc(var(--visit-fade) * 0.22), color-mix(in oklab, var(--color-paper) 42%, transparent) calc(var(--visit-fade) * 0.5), color-mix(in oklab, var(--color-paper) 13%, transparent) calc(var(--visit-fade) * 0.78), transparent var(--visit-fade)); }
+.visit__in { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); row-gap: var(--space-2xl); align-items: start; }
+.visit h2 { grid-column: 1 / -1; }
+.visit__hours { grid-column: 1 / span 7; }
+.visit__place { grid-column: 9 / -1; }
+.visit h3 { margin-bottom: var(--space-md); }
+.hour-rows { border-top: var(--rule-head) solid var(--color-ink); }
+.hour-rows dt { font: var(--serif-small) var(--text-lg)/1.3 var(--font-display); color: var(--color-ink); }
+.visit__place address { padding-top: var(--space-md); border-top: var(--rule-head) solid var(--color-ink); font-style: normal; font-size: var(--text-lead); color: var(--color-ink); }
+.visit__place p { margin-top: var(--space-md); }
+.link, .foot__rows a { color: var(--color-ink); text-decoration: underline; text-decoration-color: var(--color-accent); text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
+.link { display: inline-block; padding-block: var(--space-sm); }
+.link:hover, .foot__rows a:hover { color: var(--color-accent); }
+
+/* the foot: the name once more, then the three ways to reach the chair */
+.foot { padding-block: var(--space-3xl) var(--space-2xl); background: var(--color-ink); color: var(--color-paper-2); }
+.foot__in { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); row-gap: var(--space-xl); align-items: end; }
+.foot__name { grid-column: 1 / span 7; font: var(--display-weight) var(--text-display-s)/1.05 var(--font-display); font-synthesis: none; letter-spacing: var(--tracking-display); color: var(--color-paper); overflow-wrap: break-word; min-width: 0; }
+.foot__rows { grid-column: 9 / -1; border-top: var(--rule-head) solid color-mix(in oklab, var(--color-paper) 70%, transparent); }
+.foot__rows dt { font-size: var(--text-sm); color: var(--color-paper-3); }
+.foot .row { border-top-color: color-mix(in oklab, var(--color-paper) 20%, transparent); }
+.foot__rows a { color: var(--color-paper); text-decoration-color: var(--color-paper-3); }
+.foot :focus-visible { outline-color: var(--color-paper); }
+
+/* the slide-in: asked for by the owner of the brief; everything stays visible without script and under reduced motion */
+.js [data-reveal] { opacity: 0; transition: opacity var(--dur-reveal) var(--ease-out), translate var(--dur-reveal) var(--ease-out), scale var(--dur-reveal) var(--ease-out); transition-delay: calc(var(--i, 0) * var(--reveal-step)); }
+.js [data-reveal="side"] { translate: var(--reveal-x) 0; }
+.js [data-reveal="up"] { translate: 0 var(--reveal-y); }
+.js h1[data-reveal] { translate: var(--reveal-x-name) 0; }
+.js .shot[data-reveal] { scale: 0.94; }
+.js [data-reveal].is-in { opacity: 1; translate: none; scale: none; }
+@media (prefers-reduced-motion: reduce) { .js [data-reveal] { opacity: 1; translate: none; scale: none; transition: none; } }
+
+@media (max-width: 60rem) {
+  .prices h2, .price-rows, .visit__hours, .visit__place, .foot__name, .foot__rows { grid-column: 1 / -1; }
+  .price-rows { padding: var(--space-xl); }
+}
+@media (max-width: 40rem) {
+  .shots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .price-rows { padding: var(--space-xl) var(--space-lg); }
+  .price-rows .row { margin-inline: calc(-1 * var(--space-xs)); padding-inline: var(--space-xs); }
+}
+
+/* the message builder: a service, a day and a photo are tapped where they already sit, and the bar holds the WhatsApp message they make */
+.hero__act { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-md) var(--space-lg); }
+.price-rows .row { position: relative; }
+.price-rows .row:has(.pick) { align-items: center; padding-block: var(--space-sm); }
+.pick { display: inline-flex; align-items: center; gap: var(--space-sm); min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-transform: inherit; letter-spacing: inherit; text-align: start; cursor: pointer; }
+.pick::after { content: ""; position: absolute; inset: 0; }
+.pick::before { content: ""; flex: none; inline-size: 0.62em; block-size: 0.62em; box-sizing: border-box; transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out); }
+.shot { position: relative; }
+.shot__tag { flex: 1; display: flex; align-items: center; padding: var(--space-xs) var(--space-sm); font-size: var(--text-sm); line-height: 1.4; text-align: start; transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out); }
+.shot > .shot__tag { position: absolute; inset-inline: var(--shot-pad, 0); bottom: var(--shot-pad, 0); z-index: 2; min-height: 44px; }
+.week { margin-top: var(--space-xl); }
+.week__label { margin: 0 0 var(--space-sm); }
+.week__days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--space-xs); max-width: 30rem; }
+/* the times of the chosen day, shown once a day is picked */
+.week__label--time { margin-top: var(--space-lg); }
+.week__times { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-xs); max-width: 30rem; animation: times-in var(--dur-long) var(--ease-out); }
+.week__label[hidden], .week__times[hidden] { display: none; }
+/* shown when a send is tried before a day and a time are chosen */
+.week__ask { margin: 0 0 var(--space-md); font-weight: 500; }
+.week__ask[hidden] { display: none; }
+.bar:not(.is-ready) .bar__long { display: none; }
+.day[data-t] { min-height: 44px; font-variant-numeric: tabular-nums; }
+@keyframes times-in { from { opacity: 0; translate: 0 var(--space-xs); } }
+@media (prefers-reduced-motion: reduce) { .week__times { animation: none; } }
+.day { min-height: 52px; padding: 0; font: inherit; font-size: var(--text-sm); cursor: pointer; transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out); }
+.day:disabled { cursor: not-allowed; text-decoration: line-through; }
+.bar { position: fixed; inset-inline: 0; bottom: 0; z-index: var(--z-sticky); translate: 0 110%; visibility: hidden; transition: translate var(--dur-long) var(--ease-out), visibility 0s linear var(--dur-long); }
+.bar.is-up { translate: none; visibility: visible; transition-delay: 0s; }
+.bar__in { display: flex; align-items: center; gap: var(--space-md); padding-block: var(--space-sm) max(var(--space-sm), env(safe-area-inset-bottom)); }
+.bar__msg { flex: 1; min-width: 0; margin: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; font-size: var(--text-sm); line-height: 1.35; }
+.bar__btn { flex: none; min-height: 48px; padding-inline: var(--space-lg); }
+.bar__long { display: none; }
+.has-bar .foot { padding-bottom: calc(var(--space-2xl) + 5.5rem); }
+@media (min-width: 40rem) { .bar__long { display: inline; white-space: pre; } .bar__msg { font-size: var(--text-lg); } }
+@media (prefers-reduced-motion: reduce) { .bar { transition: none; } }
+
+/* Atelier's hand: a pencilled ring that fills, a mat that turns to ink, a slip of card for the message */
+.now { font-size: var(--text-md); color: var(--color-muted); }
+.pick::before { border: 1px solid var(--color-paper-3); border-radius: 50%; }
+@media (hover: hover) { .price-rows .row:has(.pick:hover):not(.is-picked) { background-color: color-mix(in oklab, var(--color-paper) 9%, transparent); } }
+.row.is-picked .pick::before { background: var(--color-ink); border-color: var(--color-ink); }
+.price-rows .row.is-picked { background-color: var(--color-paper); transform: translateY(calc(-1 * var(--space-2xs))) scale(1.015); }
+.price-rows .row.is-picked dt, .price-rows .row.is-picked dd { color: var(--color-ink); }
+.price-rows .row.is-picked dt::after { border-bottom-color: color-mix(in oklab, var(--color-ink) 45%, transparent); }
+.shot { --shot-pad: 0px; }
+.shot__tag { padding: var(--space-sm); color: var(--color-paper); font: var(--display-weight) var(--text-lead)/1.2 var(--font-display); font-synthesis: none; }
+/* whatever is chosen lifts a little, so the press shows: a row of the price board, a day, a time */
+.js .price-rows .row[data-reveal] { transition: opacity var(--dur-reveal) var(--ease-out) calc(var(--i, 0) * var(--reveal-step)), translate var(--dur-reveal) var(--ease-out) calc(var(--i, 0) * var(--reveal-step)), scale var(--dur-reveal) var(--ease-out) calc(var(--i, 0) * var(--reveal-step)), transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out); }
+@media (prefers-reduced-motion: reduce) { .js .price-rows .row[data-reveal], .day { transition: none; } }
+.week__label { color: var(--color-muted); }
+.day { border: 1px solid var(--color-pencil); border-radius: var(--radius-pill); background: transparent; color: var(--color-ink); }
+@media (hover: hover) { .day:hover:not(:disabled) { border-color: var(--color-ink); } }
+.day[aria-pressed="true"], .day[aria-pressed="true"]:hover { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-paper); }
+.day:disabled { border-color: var(--color-rule); color: var(--color-muted); }
+.bar { background: var(--color-card); border-top: 1px solid var(--color-card-edge); box-shadow: 0 -10px 30px -18px color-mix(in oklab, var(--color-ink) 45%, transparent); }
+.bar__msg { color: var(--color-ink); font-family: var(--font-display); }
+
+/* the photograph at the top: printed into the paper, and gone by the time the words start */
+.hero__photo { position: relative; z-index: -1; margin: 0; inline-size: 100%; aspect-ratio: 3 / 2; max-height: 40vh; overflow: hidden; mix-blend-mode: multiply; -webkit-mask-image: linear-gradient(to bottom, var(--color-ink) 38%, transparent 94%); mask-image: linear-gradient(to bottom, var(--color-ink) 38%, transparent 94%); }
+.hero__photo img { inline-size: 100%; block-size: 100%; object-fit: cover; object-position: 50% 30%; filter: sepia(0.28) saturate(0.89) contrast(0.94); }
+.hero--photo .hero__in { margin-top: calc(-1 * var(--space-md)); padding-top: 0; }
+.js .hero__photo[data-reveal]:not(.is-in) { scale: 1.05; }
+.js .hero__photo[data-reveal] { transition-duration: calc(var(--dur-reveal) * 1.6); }
+@media (min-width: 60rem) {
+  .hero--photo .hero__photo { position: absolute; inset-block: 0; inset-inline-end: 0; inline-size: 62%; max-height: none; aspect-ratio: auto; -webkit-mask-image: linear-gradient(to right, var(--color-ink) 38%, transparent 88%), linear-gradient(to bottom, var(--color-ink) 66%, transparent 97%); mask-image: linear-gradient(to right, var(--color-ink) 38%, transparent 88%), linear-gradient(to bottom, var(--color-ink) 66%, transparent 97%); -webkit-mask-composite: source-in; mask-composite: intersect; }
+  .hero--photo .hero__in { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; align-content: center; min-height: 34rem; margin-top: 0; padding-block: var(--section-gap-s); }
+  .hero--photo h1, .hero--photo .lead, .hero--photo .hero__act { grid-column: 1; grid-row: auto; align-self: auto; }
+}
+
+/* the cut's name on each print, with the same pencilled ring as the price list */
+.shot__tag { gap: var(--space-xs); }
+
+/* hours and place: the state of the door right now, set large */
+.visit__now { grid-column: 1 / -1; margin: 0; max-width: none; font: var(--display-weight) var(--text-display-s)/1.08 var(--font-display); font-synthesis: none; letter-spacing: var(--tracking-display); overflow-wrap: break-word; min-width: 0; }
+.visit__state, .visit__rest { display: block; }
+.visit__links { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-lg); }
+
+/* Atelier after hours: the page darkens slowly into the hours and stays dark to its end, the shop's shelves out of focus inside, like looking in through the window */
+.visit h2, .visit h3, .visit address, .visit .hour-rows dt, .visit .row dd, .visit .link { color: var(--color-paper); }
+.visit .hour-rows, .visit__place address { border-top-color: color-mix(in oklab, var(--color-paper) 70%, transparent); }
+.visit .row { border-top-color: color-mix(in oklab, var(--color-paper) 20%, transparent); }
+.visit .link { text-decoration-color: var(--color-paper-3); }
+@media (hover: hover) { .visit .link:hover, .foot__rows a:hover { color: var(--color-paper-3); } }
+.visit :focus-visible { outline-color: var(--color-paper); }
+.visit__now { color: var(--color-paper); }
+.visit__rest { color: var(--color-paper-3); }
+.visit__place address { font: var(--serif-small) var(--text-title)/1.3 var(--font-display); }
+.visit .week__label { color: var(--color-paper-3); }
+.visit .week__ask { color: var(--color-paper); }
+.visit .day { border-color: color-mix(in oklab, var(--color-paper) 50%, transparent); color: var(--color-paper); }
+@media (hover: hover) { .visit .day:hover:not(:disabled) { border-color: var(--color-paper); } }
+.visit .day[aria-pressed="true"], .visit .day[aria-pressed="true"]:hover { background: var(--color-paper); border-color: var(--color-paper); color: var(--color-ink); transform: translateY(calc(-1 * var(--space-2xs))) scale(1.04); }
+.visit .day:disabled { border-color: color-mix(in oklab, var(--color-paper) 18%, transparent); color: color-mix(in oklab, var(--color-paper) 62%, var(--color-ink)); }
+.visit__photo { position: absolute; inset: calc(var(--visit-fade) * 0.6) 0 auto 0; z-index: -1; margin: 0; block-size: min(32rem, 62%); overflow: hidden; -webkit-mask-image: linear-gradient(to bottom, transparent, var(--color-ink) 34%, transparent 94%); mask-image: linear-gradient(to bottom, transparent, var(--color-ink) 34%, transparent 94%); }
+/* the lamps: the room is dim while the shop is shut, warms over the three hours before the door opens, and is lit while it is open */
+.visit__photo img { inline-size: 100%; block-size: 100%; object-fit: cover; opacity: calc(0.46 + 0.3 * var(--glow, 0.8)); filter: sepia(0.4) saturate(0.9) brightness(calc(0.56 + 0.26 * var(--glow, 0.8))); transition: opacity var(--dur-reveal) var(--ease-out), filter var(--dur-reveal) var(--ease-out); }
+@media (prefers-reduced-motion: reduce) { .visit__photo img { transition: none; } }
+.js .visit__photo[data-reveal] { transition-duration: calc(var(--dur-reveal) * 2); }
+
+/* ——— booking built into the page. barber/build.mjs adds this file to the end of the Atelier page.css it copies here. ——— */
+
+/* a time someone already holds */
+.day.is-taken { text-decoration: line-through; }
+
+/* the details under the chosen time */
+.book { display: grid; gap: var(--space-md); max-width: 30rem; margin-top: var(--space-lg); animation: times-in var(--dur-long) var(--ease-out); }
+@media (prefers-reduced-motion: reduce) { .book { animation: none; } }
+.book__sum { margin: 0; font: var(--serif-small) var(--text-title)/1.3 var(--font-display); font-synthesis: none; color: var(--color-paper); }
+.field { display: grid; gap: var(--space-xs); }
+.field label { font-size: var(--text-sm); color: var(--color-muted); }
+.field input { inline-size: 100%; min-height: 48px; padding: 0 var(--space-md); border: 1px solid var(--color-pencil); border-radius: var(--radius-pill); background: transparent; color: var(--color-ink); font: 400 var(--text-md)/1.2 var(--font-body); text-align: start; transition: border-color var(--dur-short) var(--ease-out); }
+@media (hover: hover) { .field input:hover { border-color: var(--color-ink); } }
+.field input:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-color: var(--color-ink); }
+.field input[aria-invalid="true"] { border-color: var(--color-error); }
+.field input:disabled { cursor: not-allowed; color: var(--color-muted); }
+.field__err, .book__err { margin: 0; font-size: var(--text-sm); font-weight: 500; color: var(--color-error); }
+@media (prefers-reduced-motion: reduce) { .field input { transition: none; } }
+
+/* the same fields on the dark hours band */
+.visit .field label { color: var(--color-paper-3); }
+.visit .field input { border-color: color-mix(in oklab, var(--color-paper) 50%, transparent); color: var(--color-paper); caret-color: var(--color-paper); }
+@media (hover: hover) { .visit .field input:hover { border-color: var(--color-paper); } }
+.visit .field input:focus-visible { outline-color: var(--color-paper); border-color: var(--color-paper); }
+.visit .field input[aria-invalid="true"] { border-color: color-mix(in oklab, var(--color-error) 45%, var(--color-paper)); }
+.visit .field__err, .visit .book__err { color: color-mix(in oklab, var(--color-error) 30%, var(--color-paper)); }
+.visit .field input:-webkit-autofill { -webkit-text-fill-color: var(--color-paper); box-shadow: 0 0 0 100px var(--color-ink) inset; }
+
+.book__go { justify-content: center; border-color: var(--color-paper); background: var(--color-paper); color: var(--color-ink); }
+.book__go:hover { border-color: var(--color-paper-3); background: var(--color-paper-3); color: var(--color-ink); }
+.book__go:active { border-color: var(--color-paper-2); background: var(--color-paper-2); color: var(--color-ink); }
+.book__go:focus-visible { outline-color: var(--color-paper); }
+.book__go:disabled { cursor: progress; border-color: var(--color-paper-3); background: var(--color-paper-3); color: var(--color-ink-2); }
+.bar__btn:disabled, .gate .btn:disabled { cursor: progress; border-color: var(--color-rule); background: var(--color-paper-2); color: var(--color-muted); }
+
+/* the appointment, once it is taken */
+.booked { max-width: 30rem; padding-top: var(--space-lg); border-top: 1px solid color-mix(in oklab, var(--color-paper) 70%, transparent); color: var(--color-paper-2); }
+.booked:focus-visible { outline-offset: var(--space-xs); }
+.booked__head { color: var(--color-paper-3); font: 400 var(--text-md)/1.4 var(--font-body); letter-spacing: 0; }
+.booked__when { margin: var(--space-xs) 0 var(--space-md); font: var(--display-weight) var(--text-xl)/1.15 var(--font-display); font-synthesis: none; font-variant-numeric: tabular-nums; color: var(--color-paper); }
+.booked__note, .booked__change { margin: 0; }
+.booked__again { min-height: 48px; margin-top: var(--space-lg); padding: 0 var(--space-lg); border: 1px solid color-mix(in oklab, var(--color-paper) 50%, transparent); border-radius: var(--radius-pill); background: transparent; color: var(--color-paper); cursor: pointer; transition: border-color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out); }
+@media (hover: hover) { .booked__again:hover { border-color: var(--color-paper); } }
+.booked__again:active { background: color-mix(in oklab, var(--color-paper) 12%, transparent); }
+@media (prefers-reduced-motion: reduce) { .booked__again { transition: none; } }
+
+/* the bar now carries a button, and the footer a quiet way in for the barber */
+.bar__msg { font-variant-numeric: tabular-nums; }
+.foot__staff { grid-column: 1 / -1; margin: 0; font-size: var(--text-sm); }
+.foot__staff a { display: inline-block; padding-block: var(--space-sm); color: var(--color-paper-3); text-decoration-color: color-mix(in oklab, var(--color-paper) 40%, transparent); }
+@media (hover: hover) { .foot__staff a:hover { color: var(--color-paper); } }
+
+/* ——— the barber's page ——— */
+.desk { min-height: 100vh; min-height: 100dvh; padding-block: var(--space-2xl) var(--space-3xl); }
+.desk__in { max-width: 46rem; }
+.desk__shop { margin: 0 0 var(--space-xs); color: var(--color-muted); }
+.desk__shop a { color: inherit; }
+.desk h1 { max-width: none; margin-bottom: var(--space-xl); font-size: var(--text-section); }
+.gate { display: grid; gap: var(--space-md); max-width: 20rem; }
+.gate .btn { justify-content: center; }
+.desk__sum { max-width: none; font: var(--serif-small) var(--text-title)/1.3 var(--font-display); font-synthesis: none; color: var(--color-ink); }
+.desk__sum:focus-visible { outline-offset: var(--space-xs); }
+.desk__tools { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-top: var(--space-md); }
+.desk__note { margin-top: var(--space-md); font-weight: 500; color: var(--color-error); }
+.desk__note:empty { display: none; }
+.tool { min-height: 44px; padding: 0 var(--space-md); border: 1px solid var(--color-pencil); border-radius: var(--radius-pill); background: transparent; color: var(--color-ink); cursor: pointer; transition: border-color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out); }
+@media (hover: hover) { .tool:hover { border-color: var(--color-ink); } }
+.tool:active { background: var(--color-paper-2); }
+.tool:disabled { cursor: progress; color: var(--color-muted); }
+.tool--warn { border-color: var(--color-error); color: var(--color-error); }
+@media (hover: hover) { .tool--warn:hover { border-color: var(--color-error); background: color-mix(in oklab, var(--color-error) 8%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .tool { transition: none; } }
+.dayblock { margin-top: var(--space-2xl); }
+.dayblock h2 { max-width: none; padding-bottom: var(--space-sm); border-bottom: 1px solid var(--color-ink); font-size: var(--text-xl); line-height: 1.2; font-variant-numeric: tabular-nums; }
+.appts { margin: 0; padding: 0; list-style: none; }
+.appt { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); column-gap: var(--space-md); row-gap: var(--space-xs); align-items: baseline; padding-block: var(--space-md); border-bottom: 1px solid var(--color-rule); }
+.appt__time { margin: 0; font: var(--display-weight) var(--text-2xl)/1.1 var(--font-display); font-synthesis: none; font-variant-numeric: tabular-nums; color: var(--color-ink); }
+.appt__name { margin: 0; font-size: var(--text-lg); line-height: 1.3; color: var(--color-ink); overflow-wrap: anywhere; }
+.appt__what { margin: 0; color: var(--color-muted); }
+.appt__acts, .appt__sure { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-lg); margin: 0; max-width: none; }
+.appt__sure { gap: var(--space-xs); color: var(--color-ink); }
+.appt__acts .tool { margin-inline-start: auto; }
+@media (min-width: 40rem) {
+  .appt { grid-template-columns: 6.5rem minmax(0, 1fr) auto; align-items: center; }
+  .appt__acts, .appt__sure { grid-column: 3; }
+  .appt__acts .tool { margin-inline-start: 0; }
+}

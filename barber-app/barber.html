@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>התורים שלי, מספרת בניה</title>
+<meta name="description" content="הדף של הספר: התורים שנקבעו באתר של מספרת בניה, לפי ימים.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=sentient@300,400&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400&amp;family=Frank+Ruhl+Libre:wght@300;400&amp;family=Hanken+Grotesk:wght@400&amp;display=swap">
+<link rel="stylesheet" href="css/atelier/page.css">
+</head>
+<body>
+<a class="skip" href="#main">דילוג לתוכן</a>
+
+<main id="main" class="desk">
+  <div class="container desk__in">
+    <p class="desk__shop"><a href="./">מספרת בניה</a></p>
+    <h1>התורים שלי</h1>
+    <noscript><p>הדף הזה צריך JavaScript כדי להציג את התורים.</p></noscript>
+    <form class="gate" data-gate novalidate hidden>
+      <div class="field">
+        <label for="pin">קוד הספר</label>
+        <input id="pin" name="pin" type="password" inputmode="numeric" autocomplete="current-password" required aria-describedby="pin-err">
+        <p class="field__err" id="pin-err" data-gate-err role="alert" hidden></p>
+      </div>
+      <button class="btn" type="submit" data-enter>כניסה</button>
+    </form>
+    <section data-desk aria-label="התורים הקרובים" hidden>
+      <p class="desk__sum" data-sum tabindex="-1" role="status"></p>
+      <p class="desk__tools"><button class="tool" type="button" data-refresh>רענון</button> <button class="tool" type="button" data-out>יציאה</button></p>
+      <p class="desk__note" data-note role="alert"></p>
+      <div data-days></div>
+    </section>
+  </div>
+</main>
+
+<script type="application/json" id="shop-data">{"tz":"Asia/Jerusalem"}</script>
+<script src="js/barber.js" defer></script>
+</body>
+</html>

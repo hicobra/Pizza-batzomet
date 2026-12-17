@@ -1,10 +1,11 @@
 // Writes index.html (the chosen style) and style-1.html, style-2.html, style-3.html.
+// Also writes the second version, with booking built in, into ../barber-app (see the end of this file).
 // Fill in the shop's details below, then run:  node build.mjs
 // Anything left empty shows on the page as a dashed "to be added" placeholder.
 // The details below are SAMPLE values for the demo, not a real shop: replace them all.
 // whatsapp is left empty on purpose, so the button opens WhatsApp without messaging a stranger.
 
-import { writeFileSync } from 'node:fs';
+import { writeFileSync, readFileSync, cpSync, mkdirSync } from 'node:fs';
 
 const shop = {
   name: 'מספרת בניה',          // the barber shop's name
@@ -244,16 +245,31 @@ const builderScript = `<script>(() => {
   bar.hidden = false; bar.inert = true; render();
 })();</script>`;
 
-const page = (st) => `<!doctype html>
+// ——— the second version: booking built into the page ———
+// app = true writes the same page with the appointment taken on the site itself (no WhatsApp message), for ../barber-app.
+const fontLinks = (st) => `<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+${st.fonts.map((f) => `<link rel="stylesheet" href="${f.replace(/&/g, '&amp;')}">`).join('\n')}`;
+const tz = 'Asia/Jerusalem';
+const byDay = Array(7).fill(null);   // Sunday first: [opens, closes] or null when shut
+shop.hours.forEach(([, when, on = []]) => { const t = when.match(/\d{1,2}:\d{2}/g); if (t && t.length > 1) on.forEach((d) => { byDay[d] = t; }); });
+const appTitle = shop.name ? `${shop.name}, קביעת תור` : 'מספרה, קביעת תור';
+const appDescription = `${shop.name || 'מספרה'}${shop.address ? ` ב${shop.address}` : ''}: מחירים, שעות פתיחה, כתובת וקביעת תור באתר.`;
+const inlineJson = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
+const appData = { tz, slot: shop.slot || 30, hours: byDay, phone: shop.phone, lead: 'בוחרים תספורת, יום ושעה, והתור נקבע כאן באתר.' };
+const appScripts = `<script type="application/json" id="shop-data">${inlineJson(appData)}</script>
+<script src="js/book.js" defer></script>`;
+// what the functions under barber-app/api need to know about the shop
+const serverShop = { tz, slot: shop.slot || 30, days: 7, max: 300, hours: byDay, services: shop.prices.map(([what]) => what) };
+
+const page = (st, app = false) => `<!doctype html>
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(title)}</title>
-<meta name="description" content="${esc(description)}">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-${st.fonts.map((f) => `<link rel="stylesheet" href="${f.replace(/&/g, '&amp;')}">`).join('\n')}
+<title>${esc(app ? appTitle : title)}</title>
+<meta name="description" content="${esc(app ? appDescription : description)}">
+${fontLinks(st)}
 <link rel="stylesheet" href="css/${st.slug}/page.css">
 <script>document.documentElement.classList.add('js');</script>
 </head>
@@ -266,7 +282,7 @@ ${st.fonts.map((f) => `<link rel="stylesheet" href="${f.replace(/&/g, '&amp;')}"
     <div class="container hero__in">
       <h1 id="name-h" data-reveal="side">${or(shop.name, 'name', 'שם המספרה')}</h1>
       <p class="lead" data-lead data-reveal="side" style="--i:2">${esc(shop.line)}</p>
-      <p class="hero__act" data-reveal="side" style="--i:4"><a class="btn" data-wa href="${waHref}"${waMark} target="_blank" rel="noopener">לקביעת תור בוואטסאפ</a> <span class="now" data-now hidden></span></p>
+      <p class="hero__act" data-reveal="side" style="--i:4"><a class="btn" ${app ? 'data-book' : 'data-wa'} href="${waHref}"${waMark} target="_blank" rel="noopener">לקביעת תור בוואטסאפ</a> <span class="now" data-now hidden></span></p>
     </div>
   </section>
 
@@ -313,21 +329,27 @@ ${hourRows}
     <p class="foot__name" data-reveal="side">${or(shop.name, 'name-foot', 'שם המספרה')}</p>
     <dl class="foot__rows" data-reveal="up" style="--i:1">
       <div class="row"><dt>טלפון</dt><dd>${phoneCell}</dd></div>
-      <div class="row"><dt>וואטסאפ</dt><dd><a data-wa href="${waHref}"${waMark} target="_blank" rel="noopener">שליחת הודעה</a></dd></div>
+      <div class="row"><dt>וואטסאפ</dt><dd><a${app ? '' : ' data-wa'} href="${waHref}"${waMark} target="_blank" rel="noopener">שליחת הודעה</a></dd></div>
       <div class="row"><dt>אינסטגרם</dt><dd>${igCell}</dd></div>
-    </dl>
+    </dl>${app ? `
+    <p class="foot__staff"><a href="barber.html">כניסה לספר</a></p>` : ''}
   </div>
 </footer>
 
-<aside class="bar" data-bar aria-label="הודעת הוואטסאפ שלך" hidden>
+${app ? `<aside class="bar" data-bar aria-label="התור שבחרת" hidden>
+  <div class="container bar__in">
+    <p class="bar__msg" data-bar-msg aria-live="polite"></p>
+    <button class="btn bar__btn" type="button" data-bar-go>לבחירת יום</button>
+  </div>
+</aside>` : `<aside class="bar" data-bar aria-label="הודעת הוואטסאפ שלך" hidden>
   <div class="container bar__in">
     <p class="bar__msg" data-bar-msg aria-live="polite">${esc(waBase)}</p>
     <a class="btn bar__btn" data-wa href="${waHref}"${waMark} target="_blank" rel="noopener"><span data-bar-go>שליחה</span><span class="bar__long"> בוואטסאפ</span></a>
   </div>
-</aside>
+</aside>`}
 
 ${slotScript}
-${builderScript}
+${app ? appScripts : builderScript}
 </body>
 </html>
 `;
@@ -337,3 +359,60 @@ for (const st of styles) writeFileSync(new URL(st.file, import.meta.url), page(s
 writeFileSync(new URL('index.html', import.meta.url), page(styles.find((st) => st.file === chosen) || styles[0]));
 
 console.log('wrote index.html (' + chosen + ') and', styles.map((s) => s.file).join(', '));
+
+// ——— ../barber-app: the Atelier page with booking built in, and the barber's own page ———
+// Written here: index.html, barber.html, css/ (Atelier, with barber-app/app.css added to the end of page.css),
+// photos/ and api/_shop.json. Hand-written there: api/*.js, js/*.js, app.css, package.json, vercel.json.
+const deskPage = (st) => `<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(`התורים שלי, ${shop.name || 'המספרה'}`)}</title>
+<meta name="description" content="${esc(`הדף של הספר: התורים שנקבעו באתר של ${shop.name || 'המספרה'}, לפי ימים.`)}">
+<meta name="robots" content="noindex">
+${fontLinks(st)}
+<link rel="stylesheet" href="css/${st.slug}/page.css">
+</head>
+<body>
+<a class="skip" href="#main">דילוג לתוכן</a>
+
+<main id="main" class="desk">
+  <div class="container desk__in">
+    <p class="desk__shop"><a href="./">${or(shop.name, 'name', 'שם המספרה')}</a></p>
+    <h1>התורים שלי</h1>
+    <noscript><p>הדף הזה צריך JavaScript כדי להציג את התורים.</p></noscript>
+    <form class="gate" data-gate novalidate hidden>
+      <div class="field">
+        <label for="pin">קוד הספר</label>
+        <input id="pin" name="pin" type="password" inputmode="numeric" autocomplete="current-password" required aria-describedby="pin-err">
+        <p class="field__err" id="pin-err" data-gate-err role="alert" hidden></p>
+      </div>
+      <button class="btn" type="submit" data-enter>כניסה</button>
+    </form>
+    <section data-desk aria-label="התורים הקרובים" hidden>
+      <p class="desk__sum" data-sum tabindex="-1" role="status"></p>
+      <p class="desk__tools"><button class="tool" type="button" data-refresh>רענון</button> <button class="tool" type="button" data-out>יציאה</button></p>
+      <p class="desk__note" data-note role="alert"></p>
+      <div data-days></div>
+    </section>
+  </div>
+</main>
+
+<script type="application/json" id="shop-data">${inlineJson({ tz })}</script>
+<script src="js/barber.js" defer></script>
+</body>
+</html>
+`;
+
+const appDir = new URL('../barber-app/', import.meta.url);
+const atelier = styles.find((st) => st.slug === 'atelier');
+mkdirSync(new URL('css/atelier/', appDir), { recursive: true });
+mkdirSync(new URL('api/', appDir), { recursive: true });
+for (const f of ['tokens.css', 'base.css']) cpSync(new URL(`css/atelier/${f}`, import.meta.url), new URL(`css/atelier/${f}`, appDir));
+writeFileSync(new URL('css/atelier/page.css', appDir), readFileSync(new URL('css/atelier/page.css', import.meta.url), 'utf8') + readFileSync(new URL('app.css', appDir), 'utf8'));
+cpSync(new URL('photos/', import.meta.url), new URL('photos/', appDir), { recursive: true });
+writeFileSync(new URL('api/_shop.json', appDir), JSON.stringify(serverShop, null, 2) + '\n');
+writeFileSync(new URL('index.html', appDir), page(atelier, true));
+writeFileSync(new URL('barber.html', appDir), deskPage(atelier));
+console.log('wrote ../barber-app: index.html, barber.html, css, photos, api/_shop.json');

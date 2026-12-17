@@ -1,0 +1,8 @@
+{
+  "name": "barber-app",
+  "private": true,
+  "description": "The barber page with booking built in: static pages plus three small functions under api/.",
+  "dependencies": {
+    "@vercel/blob": "^2.0.0"
+  }
+}

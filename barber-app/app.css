@@ -1,0 +1,88 @@
+
+/* ——— booking built into the page. barber/build.mjs adds this file to the end of the Atelier page.css it copies here. ——— */
+
+/* a time someone already holds */
+.day.is-taken { text-decoration: line-through; }
+
+/* the details under the chosen time */
+.book { display: grid; gap: var(--space-md); max-width: 30rem; margin-top: var(--space-lg); animation: times-in var(--dur-long) var(--ease-out); }
+@media (prefers-reduced-motion: reduce) { .book { animation: none; } }
+.book__sum { margin: 0; font: var(--serif-small) var(--text-title)/1.3 var(--font-display); font-synthesis: none; color: var(--color-paper); }
+.field { display: grid; gap: var(--space-xs); }
+.field label { font-size: var(--text-sm); color: var(--color-muted); }
+.field input { inline-size: 100%; min-height: 48px; padding: 0 var(--space-md); border: 1px solid var(--color-pencil); border-radius: var(--radius-pill); background: transparent; color: var(--color-ink); font: 400 var(--text-md)/1.2 var(--font-body); text-align: start; transition: border-color var(--dur-short) var(--ease-out); }
+@media (hover: hover) { .field input:hover { border-color: var(--color-ink); } }
+.field input:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-color: var(--color-ink); }
+.field input[aria-invalid="true"] { border-color: var(--color-error); }
+.field input:disabled { cursor: not-allowed; color: var(--color-muted); }
+.field__err, .book__err { margin: 0; font-size: var(--text-sm); font-weight: 500; color: var(--color-error); }
+@media (prefers-reduced-motion: reduce) { .field input { transition: none; } }
+
+/* the same fields on the dark hours band */
+.visit .field label { color: var(--color-paper-3); }
+.visit .field input { border-color: color-mix(in oklab, var(--color-paper) 50%, transparent); color: var(--color-paper); caret-color: var(--color-paper); }
+@media (hover: hover) { .visit .field input:hover { border-color: var(--color-paper); } }
+.visit .field input:focus-visible { outline-color: var(--color-paper); border-color: var(--color-paper); }
+.visit .field input[aria-invalid="true"] { border-color: color-mix(in oklab, var(--color-error) 45%, var(--color-paper)); }
+.visit .field__err, .visit .book__err { color: color-mix(in oklab, var(--color-error) 30%, var(--color-paper)); }
+.visit .field input:-webkit-autofill { -webkit-text-fill-color: var(--color-paper); box-shadow: 0 0 0 100px var(--color-ink) inset; }
+
+.book__go { justify-content: center; border-color: var(--color-paper); background: var(--color-paper); color: var(--color-ink); }
+.book__go:hover { border-color: var(--color-paper-3); background: var(--color-paper-3); color: var(--color-ink); }
+.book__go:active { border-color: var(--color-paper-2); background: var(--color-paper-2); color: var(--color-ink); }
+.book__go:focus-visible { outline-color: var(--color-paper); }
+.book__go:disabled { cursor: progress; border-color: var(--color-paper-3); background: var(--color-paper-3); color: var(--color-ink-2); }
+.bar__btn:disabled, .gate .btn:disabled { cursor: progress; border-color: var(--color-rule); background: var(--color-paper-2); color: var(--color-muted); }
+
+/* the appointment, once it is taken */
+.booked { max-width: 30rem; padding-top: var(--space-lg); border-top: 1px solid color-mix(in oklab, var(--color-paper) 70%, transparent); color: var(--color-paper-2); }
+.booked:focus-visible { outline-offset: var(--space-xs); }
+.booked__head { color: var(--color-paper-3); font: 400 var(--text-md)/1.4 var(--font-body); letter-spacing: 0; }
+.booked__when { margin: var(--space-xs) 0 var(--space-md); font: var(--display-weight) var(--text-xl)/1.15 var(--font-display); font-synthesis: none; font-variant-numeric: tabular-nums; color: var(--color-paper); }
+.booked__note, .booked__change { margin: 0; }
+.booked__again { min-height: 48px; margin-top: var(--space-lg); padding: 0 var(--space-lg); border: 1px solid color-mix(in oklab, var(--color-paper) 50%, transparent); border-radius: var(--radius-pill); background: transparent; color: var(--color-paper); cursor: pointer; transition: border-color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out); }
+@media (hover: hover) { .booked__again:hover { border-color: var(--color-paper); } }
+.booked__again:active { background: color-mix(in oklab, var(--color-paper) 12%, transparent); }
+@media (prefers-reduced-motion: reduce) { .booked__again { transition: none; } }
+
+/* the bar now carries a button, and the footer a quiet way in for the barber */
+.bar__msg { font-variant-numeric: tabular-nums; }
+.foot__staff { grid-column: 1 / -1; margin: 0; font-size: var(--text-sm); }
+.foot__staff a { display: inline-block; padding-block: var(--space-sm); color: var(--color-paper-3); text-decoration-color: color-mix(in oklab, var(--color-paper) 40%, transparent); }
+@media (hover: hover) { .foot__staff a:hover { color: var(--color-paper); } }
+
+/* ——— the barber's page ——— */
+.desk { min-height: 100vh; min-height: 100dvh; padding-block: var(--space-2xl) var(--space-3xl); }
+.desk__in { max-width: 46rem; }
+.desk__shop { margin: 0 0 var(--space-xs); color: var(--color-muted); }
+.desk__shop a { color: inherit; }
+.desk h1 { max-width: none; margin-bottom: var(--space-xl); font-size: var(--text-section); }
+.gate { display: grid; gap: var(--space-md); max-width: 20rem; }
+.gate .btn { justify-content: center; }
+.desk__sum { max-width: none; font: var(--serif-small) var(--text-title)/1.3 var(--font-display); font-synthesis: none; color: var(--color-ink); }
+.desk__sum:focus-visible { outline-offset: var(--space-xs); }
+.desk__tools { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-top: var(--space-md); }
+.desk__note { margin-top: var(--space-md); font-weight: 500; color: var(--color-error); }
+.desk__note:empty { display: none; }
+.tool { min-height: 44px; padding: 0 var(--space-md); border: 1px solid var(--color-pencil); border-radius: var(--radius-pill); background: transparent; color: var(--color-ink); cursor: pointer; transition: border-color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out); }
+@media (hover: hover) { .tool:hover { border-color: var(--color-ink); } }
+.tool:active { background: var(--color-paper-2); }
+.tool:disabled { cursor: progress; color: var(--color-muted); }
+.tool--warn { border-color: var(--color-error); color: var(--color-error); }
+@media (hover: hover) { .tool--warn:hover { border-color: var(--color-error); background: color-mix(in oklab, var(--color-error) 8%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .tool { transition: none; } }
+.dayblock { margin-top: var(--space-2xl); }
+.dayblock h2 { max-width: none; padding-bottom: var(--space-sm); border-bottom: 1px solid var(--color-ink); font-size: var(--text-xl); line-height: 1.2; font-variant-numeric: tabular-nums; }
+.appts { margin: 0; padding: 0; list-style: none; }
+.appt { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); column-gap: var(--space-md); row-gap: var(--space-xs); align-items: baseline; padding-block: var(--space-md); border-bottom: 1px solid var(--color-rule); }
+.appt__time { margin: 0; font: var(--display-weight) var(--text-2xl)/1.1 var(--font-display); font-synthesis: none; font-variant-numeric: tabular-nums; color: var(--color-ink); }
+.appt__name { margin: 0; font-size: var(--text-lg); line-height: 1.3; color: var(--color-ink); overflow-wrap: anywhere; }
+.appt__what { margin: 0; color: var(--color-muted); }
+.appt__acts, .appt__sure { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-lg); margin: 0; max-width: none; }
+.appt__sure { gap: var(--space-xs); color: var(--color-ink); }
+.appt__acts .tool { margin-inline-start: auto; }
+@media (min-width: 40rem) {
+  .appt { grid-template-columns: 6.5rem minmax(0, 1fr) auto; align-items: center; }
+  .appt__acts, .appt__sure { grid-column: 3; }
+  .appt__acts .tool { margin-inline-start: 0; }
+}
