@@ -58,8 +58,9 @@ h1 .fill, .foot__name .fill { display: inline-block; padding: var(--space-sm) va
 /* a dark foot inside each photograph, for the cut's name to stand on */
 .shot figure::after { content: ""; position: absolute; inset: auto 0 0 0; z-index: 1; block-size: 46%; background-image: linear-gradient(to top, color-mix(in oklab, var(--color-ink) 92%, transparent), color-mix(in oklab, var(--color-ink) 55%, transparent) 45%, transparent); pointer-events: none; }
 /* one grade over six photographs from six places, so they read as one set; the chosen one comes back in full colour */
-.shot img { filter: sepia(0.34) saturate(0.72) contrast(1.04) brightness(0.96); transition: filter var(--dur-long) var(--ease-out); }
-.shot.is-picked img { filter: none; }
+.shot img { filter: sepia(0.34) saturate(0.72) contrast(1.04) brightness(0.96); transition: filter var(--dur-reveal) var(--ease-out); }
+/* a photograph comes into full colour while it crosses the middle of the screen, and when it is the chosen one */
+.shot.is-near img, .shot.is-picked img { filter: none; }
 @media (hover: hover) { .shot:has(.shot__pick:hover) img { filter: none; } }
 @media (prefers-reduced-motion: reduce) { .shot img { transition: none; } }
 
