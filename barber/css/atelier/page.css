@@ -146,7 +146,11 @@ h1 .fill, .foot__name .fill { display: inline-block; padding: var(--space-sm) va
 .row.is-picked dt, .row.is-picked dd { color: var(--color-accent); }
 .shot { --shot-pad: 0px; }
 .shot__tag { padding: var(--space-sm); color: var(--color-paper); font: var(--display-weight) var(--text-lead)/1.2 var(--font-display); font-synthesis: none; }
-.shot.is-picked { outline: 2px solid var(--color-ink); outline-offset: 3px; }
+.shot.is-picked { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+/* the chosen photograph lifts off the page a little, so the press shows */
+.js .shot[data-reveal] { transition: opacity var(--dur-reveal) var(--ease-out) calc(var(--i, 0) * var(--reveal-step)), translate var(--dur-reveal) var(--ease-out) calc(var(--i, 0) * var(--reveal-step)), scale var(--dur-reveal) var(--ease-out) calc(var(--i, 0) * var(--reveal-step)), transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out); }
+.shot.is-picked { z-index: 1; transform: translateY(calc(-1 * var(--space-xs))) scale(1.02); box-shadow: 0 var(--space-md) var(--space-lg) color-mix(in oklab, var(--color-ink) 30%, transparent); }
+@media (prefers-reduced-motion: reduce) { .js .shot[data-reveal] { transition: none; } }
 .shot__pick:focus-visible { outline-color: var(--color-paper); outline-offset: -4px; }
 .week__label { color: var(--color-muted); }
 .day { border: 1px solid var(--color-pencil); border-radius: var(--radius-pill); background: transparent; color: var(--color-ink); }
