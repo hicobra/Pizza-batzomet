@@ -87,6 +87,9 @@ const cloud = {
   async remove(date, time) { const { del } = blob(); await del(key(date, time)); },
 };
 const store = onVercel ? cloud : local;
+// On Vercel the bookings need a Blob store connected to the project. Until there is one, the functions answer
+// { demo: true } and the pages keep the bookings on the visitor's own phone, for showing only.
+const hasStore = !onVercel || !!(process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID);
 
 function send(res, status, body) {
   res.statusCode = status;
@@ -110,4 +113,4 @@ function pinOk(req) {
   return crypto.timingSafeEqual(a, b);
 }
 
-module.exports = { shop, clock, addDays, weekday, isDate, offered, store, send, body, pinOk, onVercel };
+module.exports = { shop, clock, addDays, weekday, isDate, offered, store, hasStore, send, body, pinOk, onVercel };

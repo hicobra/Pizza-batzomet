@@ -1,12 +1,13 @@
 // The barber's side, behind the code sent as the x-pin header.
 // GET  /api/admin                      the bookings from today on, in order
 // POST /api/admin { date, time }       cancels that booking and frees the slot
-const { clock, addDays, isDate, store, send, body, pinOk } = require('./_lib');
+const { clock, addDays, isDate, store, hasStore, send, body, pinOk } = require('./_lib');
 
 module.exports = async (req, res) => {
   if (!pinOk(req)) { await new Promise((r) => setTimeout(r, 600)); return send(res, 401, { error: 'pin' }); }
   try {
     const { date: today } = clock();
+    if (!hasStore) return send(res, 200, { today, bookings: [], demo: true });
     if (req.method === 'GET') {
       const all = await store.list();
       // tidy up: bookings from before yesterday are no use to anyone

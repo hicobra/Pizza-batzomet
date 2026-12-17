@@ -1,7 +1,7 @@
 // POST /api/book: take one slot. Body: { date, time, name, phone, service }.
 // Answers 200 { ok }, 400 { error: which field }, 409 { error: 'taken' } when someone got there first.
 const crypto = require('node:crypto');
-const { shop, offered, store, send, body } = require('./_lib');
+const { shop, offered, store, hasStore, send, body } = require('./_lib');
 
 const cleanName = (s) => String(s || '').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim();
 // an Israeli number as people type it: 050-123-4567, 0501234567, +972 50 123 4567
@@ -21,6 +21,7 @@ module.exports = async (req, res) => {
     if (!phone) return send(res, 400, { error: 'phone' });
     if (service && !shop.services.includes(service)) return send(res, 400, { error: 'service' });
     if (!offered(date).includes(time)) return send(res, 400, { error: 'slot' });
+    if (!hasStore) return send(res, 503, { error: 'demo' });
     if ((await store.list()).length >= shop.max) return send(res, 503, { error: 'full' });
     const booking = { id: crypto.randomUUID().slice(0, 8), date, time, service, name, phone, at: new Date().toISOString() };
     if (!(await store.claim(date, time, booking))) return send(res, 409, { error: 'taken' });

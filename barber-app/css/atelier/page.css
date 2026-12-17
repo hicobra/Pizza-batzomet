@@ -278,6 +278,7 @@ h1 .fill, .foot__name .fill { display: inline-block; padding: var(--space-sm) va
 .desk__tools { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-top: var(--space-md); }
 .desk__note { margin-top: var(--space-md); font-weight: 500; color: var(--color-error); }
 .desk__note:empty { display: none; }
+.desk__demo { margin-top: var(--space-md); font-size: var(--text-sm); color: var(--color-muted); }
 .tool { min-height: 44px; padding: 0 var(--space-md); border: 1px solid var(--color-pencil); border-radius: var(--radius-pill); background: transparent; color: var(--color-ink); cursor: pointer; transition: border-color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out); }
 @media (hover: hover) { .tool:hover { border-color: var(--color-ink); } }
 .tool:active { background: var(--color-paper-2); }

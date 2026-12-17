@@ -15,7 +15,10 @@
 
   const gate = $('[data-gate]'), pinInput = $('#pin'), gateErr = $('[data-gate-err]'), enter = $('[data-enter]');
   const desk = $('[data-desk]'), sum = $('[data-sum]'), list = $('[data-days]'), note = $('[data-note]');
-  let pin = '', timer = 0, asking = false;
+  let pin = '', timer = 0, asking = false, demo = false;
+  // Showing only: with no storage on the site yet, the bookings are the ones kept on this phone (see api/_lib.js).
+  const DEMO = 'barber-demo-bookings', demoNote = $('[data-demo]');
+  const demoList = (today) => { try { return JSON.parse(localStorage.getItem(DEMO) || '[]').filter((b) => b && b.date >= today).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)); } catch { return []; } };
   try { pin = sessionStorage.getItem('barber-pin') || ''; } catch {}
 
   const call = (method, body) => fetch('/api/admin', { method, cache: 'no-store', headers: { 'x-pin': pin, ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
@@ -34,7 +37,9 @@
     try { r = await call('GET'); } catch { note.textContent = 'אין חיבור כרגע. ננסה שוב בעוד רגע.'; return false; }
     if (r.status === 401) { lock('הקוד לא נכון.'); return false; }
     if (!r.ok) { note.textContent = 'לא הצלחנו לטעון את התורים. נסו לרענן.'; return false; }
-    const { today, bookings } = await r.json();
+    const got = await r.json(), today = got.today;
+    demo = !!got.demo; demoNote.hidden = !demo;
+    const bookings = demo ? demoList(today) : got.bookings;
     try { sessionStorage.setItem('barber-pin', pin); } catch {}
     gate.hidden = true; desk.hidden = false; note.textContent = '';
     draw(today, bookings);
@@ -72,7 +77,8 @@
       yes.addEventListener('click', async () => {
         yes.disabled = no.disabled = true; yes.textContent = 'מבטלים';
         let ok = false;
-        try { ok = (await call('POST', { date: b.date, time: b.time })).ok; } catch {}
+        if (demo) { try { const all = JSON.parse(localStorage.getItem(DEMO) || '[]').filter((x) => !(x.date === b.date && x.time === b.time)); localStorage.setItem(DEMO, JSON.stringify(all)); ok = true; } catch {} }
+        else try { ok = (await call('POST', { date: b.date, time: b.time })).ok; } catch {}
         asking = false;
         if (!ok) { note.textContent = 'הביטול לא הצליח. נסו שוב.'; sure.replaceWith(acts); return; }
         await load(true); sum.focus();
@@ -99,6 +105,7 @@
   $('[data-refresh]').addEventListener('click', () => load());
   $('[data-out]').addEventListener('click', () => lock(''));
 
+  window.addEventListener('storage', (e) => { if (e.key === DEMO && demo && !asking && !desk.hidden) load(true); });
   gate.hidden = false;
   if (pin) open();
 })();

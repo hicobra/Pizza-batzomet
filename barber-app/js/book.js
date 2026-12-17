@@ -38,6 +38,11 @@
 
   const state = { service: '', day: null, time: '' };
   let taken = {}, booked = null, busy = false, asked = false;
+  // Showing only: when the site has no storage yet, bookings are kept on this phone (see api/_lib.js).
+  let demo = false;
+  const DEMO = 'barber-demo-bookings';
+  const demoList = () => { try { const c = clock(); return JSON.parse(localStorage.getItem(DEMO) || '[]').filter((b) => b && b.date >= c.date); } catch { return []; } };
+  const demoSave = (list) => { try { localStorage.setItem(DEMO, JSON.stringify(list)); } catch {} };
   const bar = $('[data-bar]'), msg = $('[data-bar-msg]'), go = $('[data-bar-go]'), bookLinks = $$('a[data-book]');
   if (!bar) return;
 
@@ -216,6 +221,11 @@
     busy = true; send.disabled = go.disabled = true; send.textContent = 'רגע, קובעים'; fail('');
     const want = { date: state.day.date, time: state.time, service: state.service, name: fName.input.value.trim(), phone: fPhone.input.value.trim(), website: fTrap.value };
     let status = 0, answer = {};
+    if (demo) {
+      const list = demoList();
+      if (list.some((b) => b.date === want.date && b.time === want.time)) status = 409;
+      else { let digits = want.phone.replace(/\D/g, ''); if (digits.startsWith('972')) digits = '0' + digits.slice(3); list.push({ date: want.date, time: want.time, service: want.service, name: want.name, phone: digits }); demoSave(list); status = 200; answer = { ok: true }; }
+    } else
     try { const r = await fetch('/api/book', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(want) }); status = r.status; answer = await r.json().catch(() => ({})); } catch { status = 0; }
     busy = false; send.disabled = go.disabled = false; send.textContent = 'קביעת התור';
     if (status === 200 && answer.ok) {
@@ -254,7 +264,11 @@
     try {
       const r = await fetch('/api/slots', { cache: 'no-store' });
       if (!r.ok) return;
-      const fresh = (await r.json()).taken || {}, same = JSON.stringify(fresh) === JSON.stringify(taken);
+      const got = await r.json();
+      demo = !!got.demo;
+      let fresh = got.taken || {};
+      if (demo) { fresh = {}; demoList().forEach((b) => { (fresh[b.date] = fresh[b.date] || []).push(b.time); }); }
+      const same = JSON.stringify(fresh) === JSON.stringify(taken);
       taken = fresh;
       // a booking kept on this phone is shown until its time passes, or until the barber cancels it
       const gone = !!booked && !isTaken(booked.date, booked.time);
@@ -273,4 +287,5 @@
   }
   bar.hidden = false; bar.inert = true; render();
   load(); setInterval(load, 60000);
+  window.addEventListener('storage', (e) => { if (e.key === DEMO) load(); });
 })();
