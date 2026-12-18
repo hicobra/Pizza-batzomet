@@ -73,7 +73,7 @@
 
   const hoursBox = $('.visit__hours'), visit = $('.visit');
   const openDays = byDay.filter(Boolean);
-  let week, ask, label, days, tLabel, times, form, done, fName, fPhone, fTrap, sum, err, send;
+  let week, ask, sLabel, services, label, days, tLabel, times, form, done, fName, fPhone, fTrap, sum, err, send;
 
   const field = (id, text, attrs) => {
     const box = el('div', 'field'), lab = el('label', '', text), input = el('input'), note = el('p', 'field__err');
@@ -121,6 +121,15 @@
   if (hoursBox && openDays.length) {
     week = el('div', 'week'); week.id = 'when';
     ask = el('p', 'week__ask'); ask.setAttribute('role', 'status'); ask.hidden = true;
+    // what the appointment is for: the same choice as tapping a row of the price list, and it has to be made
+    sLabel = el('p', 'week__label', 'מה עושים?'); sLabel.id = 'service-l';
+    services = el('div', 'week__services'); services.setAttribute('role', 'group'); services.setAttribute('aria-labelledby', 'service-l');
+    $$('.price-rows .row[data-service]').forEach((row) => {
+      const name = row.dataset.service, b = el('button', 'day', name);
+      b.type = 'button'; b.dataset.s = name; b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', () => { state.service = state.service === name ? '' : name; fail(''); render(); });
+      services.append(b);
+    });
     label = el('p', 'week__label', 'באיזה יום נוח לך?'); label.id = 'week-l';
     days = el('div', 'week__days'); days.setAttribute('role', 'group'); days.setAttribute('aria-labelledby', 'week-l');
     tLabel = el('p', 'week__label week__label--time'); tLabel.id = 'time-l';
@@ -150,7 +159,7 @@
 
     done = el('div', 'booked'); done.hidden = true; done.tabIndex = -1; done.setAttribute('role', 'status');
 
-    week.append(ask, label, days, tLabel, times, form, done); hoursBox.append(week);
+    week.append(ask, sLabel, services, label, days, tLabel, times, form, done); hoursBox.append(week);
     drawDays();
   }
 
@@ -173,21 +182,25 @@
     tick(); setInterval(tick, 30000);
   }
 
-  const ready = () => !!(state.day && state.time);
+  const needService = () => !!services && services.childElementCount > 0 && !state.service;
+  const ready = () => !!(state.day && state.time) && !needService();
+  // what is still to choose, as a sentence: שירות, יום ושעה
+  const missing = () => { const m = [needService() && 'שירות', !state.day && 'יום', !state.time && 'שעה'].filter(Boolean); return m.length > 1 ? m.slice(0, -1).join(', ') + ' ו' + m[m.length - 1] : m[0] || ''; };
   const what = () => (state.service || 'תור') + (state.day ? ' ' + state.day.phrase : '') + (state.time ? ' בשעה ' + state.time : '');
 
   function render() {
     const ok = ready();
     msg.textContent = what();
-    go.textContent = ok ? 'קביעת התור' : state.day ? 'לבחירת שעה' : 'לבחירת יום';
+    go.textContent = ok ? 'קביעת התור' : needService() ? 'לבחירת שירות' : state.day ? 'לבחירת שעה' : 'לבחירת יום';
     $$('.price-rows .row').forEach((r) => { const on = !!state.service && r.dataset.service === state.service; r.classList.toggle('is-picked', on); const b = $('.pick', r); if (b) b.setAttribute('aria-pressed', on); });
     if (week) {
+      $$('.day[data-s]').forEach((b) => b.setAttribute('aria-pressed', state.service === b.dataset.s));
       $$('.day[data-k]').forEach((b) => b.setAttribute('aria-pressed', !!state.day && Number(b.dataset.k) === state.day.k));
       $$('.day[data-t]').forEach((b) => b.setAttribute('aria-pressed', state.time === b.dataset.t));
-      ask.textContent = state.day ? 'נשאר לבחור שעה, ואז אפשר לקבוע.' : 'קודם בוחרים יום ושעה, ואז אפשר לקבוע.';
+      ask.textContent = 'נשאר לבחור ' + missing() + ', ואז אפשר לקבוע.';
       ask.hidden = !asked || ok || !!booked;
       const picking = !booked;
-      label.hidden = days.hidden = !picking;
+      sLabel.hidden = services.hidden = label.hidden = days.hidden = !picking;
       if (!picking) tLabel.hidden = times.hidden = true;
       form.hidden = !picking || !ok;
       if (ok) sum.textContent = (state.service ? state.service + ', ' : '') + dayText(state.day.date) + ', בשעה ' + state.time;
@@ -204,7 +217,7 @@
     if (booked) { bring(done); return; }
     if (!ready()) {
       asked = true; render(); bring(week);
-      const b = $(state.day ? '.day[data-t]:not(:disabled)' : '.day[data-k]:not(:disabled)'); if (b) b.focus({ preventScroll: true });
+      const b = $(needService() ? '.day[data-s]' : state.day ? '.day[data-t]:not(:disabled)' : '.day[data-k]:not(:disabled)'); if (b) b.focus({ preventScroll: true });
       return;
     }
     const empty = [fName.input, fPhone.input].find((i) => !i.value.trim());
@@ -240,6 +253,7 @@
       fail(''); asked = true; ask.textContent = 'השעה הזאת נתפסה הרגע. בחרו שעה אחרת.'; ask.hidden = false; bring(week);
       return;
     }
+    if (status === 400 && answer.error === 'service') { state.service = ''; asked = true; render(); bring(week); return; }
     if (status === 400 && answer.error === 'name') { check(fName.input); fName.input.focus(); return; }
     if (status === 400 && answer.error === 'phone') { fPhone.input.setAttribute('aria-invalid', 'true'); fPhone.note.textContent = 'כתבו מספר טלפון מלא, למשל 050-123-4567.'; fPhone.note.hidden = false; fPhone.input.focus(); return; }
     fail('לא הצלחנו לקבוע את התור. נסו שוב' + (D.phone ? ', או התקשרו ' + D.phone + '.' : '.'));

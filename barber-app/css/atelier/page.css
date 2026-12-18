@@ -215,6 +215,11 @@ h1 .fill, .foot__name .fill { display: inline-block; padding: var(--space-sm) va
 
 /* ——— booking built into the page. barber/build.mjs adds this file to the end of the Atelier page.css it copies here. ——— */
 
+/* what the appointment is for, chosen beside the day and the time */
+.week__services { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-xs); max-width: 30rem; margin-bottom: var(--space-lg); }
+.week__services[hidden] { display: none; }
+.day[data-s] { min-height: 48px; padding-inline: var(--space-xs); }
+
 /* a time someone already holds */
 .day.is-taken { text-decoration: line-through; }
 
