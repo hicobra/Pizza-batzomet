@@ -1,4 +1,4 @@
-// Shared by the three functions: the shop's hours, the clock in the shop's time zone, and where bookings are kept.
+// Shared by the functions: the shop's hours, the clock in the shop's time zone, and where bookings are kept.
 //
 // A booking is one small private file per slot: slots/<date>/<HHMM>.json.
 // A slot is claimed by creating its file, and creating a file that already exists fails,
@@ -35,6 +35,9 @@ function offered(date) {
   for (let t = mins(h[0]); t + shop.slot <= mins(h[1]); t += shop.slot) if (date > today || t > now) out.push(hhmm(t));
   return out;
 }
+
+// minutes from now until an appointment, by the shop's clock
+const until = (date, time) => { const c = clock(); return Math.round((utc(date) - utc(c.date)) / 864e5) * 1440 + mins(time) - c.now; };
 
 const key = (date, time) => `slots/${date}/${time.replace(':', '')}.json`;
 const unkey = (pathname) => { const m = /^slots\/(\d{4}-\d{2}-\d{2})\/(\d{2})(\d{2})\.json$/.exec(pathname); return m ? { date: m[1], time: m[2] + ':' + m[3] } : null; };
@@ -113,4 +116,4 @@ function pinOk(req) {
   return crypto.timingSafeEqual(a, b);
 }
 
-module.exports = { shop, clock, addDays, weekday, isDate, offered, store, hasStore, send, body, pinOk, onVercel };
+module.exports = { shop, clock, addDays, weekday, isDate, offered, until, store, hasStore, send, body, pinOk, onVercel };

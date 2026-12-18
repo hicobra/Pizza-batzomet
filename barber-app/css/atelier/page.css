@@ -287,9 +287,16 @@ h1 .fill, .foot__name .fill { display: inline-block; padding: var(--space-sm) va
 .booked__head { color: var(--color-paper-3); font: 400 var(--text-md)/1.4 var(--font-body); letter-spacing: 0; }
 .booked__when { margin: var(--space-xs) 0 var(--space-md); font: var(--display-weight) var(--text-xl)/1.15 var(--font-display); font-synthesis: none; font-variant-numeric: tabular-nums; color: var(--color-paper); }
 .booked__note, .booked__change { margin: 0; }
-.booked__again { min-height: 48px; margin-top: var(--space-lg); padding: 0 var(--space-lg); border: 1px solid color-mix(in oklab, var(--color-paper) 50%, transparent); border-radius: var(--radius-pill); background: transparent; color: var(--color-paper); cursor: pointer; transition: border-color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out); }
+.booked__acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); margin-top: var(--space-lg); }
+.booked__sure { flex-basis: 100%; margin: 0; color: var(--color-paper); }
+.booked__err { margin: var(--space-sm) 0 0; font-weight: 500; color: color-mix(in oklab, var(--color-error) 30%, var(--color-paper)); }
+.booked__again { min-height: 48px; padding: 0 var(--space-lg); border: 1px solid color-mix(in oklab, var(--color-paper) 50%, transparent); border-radius: var(--radius-pill); background: transparent; color: var(--color-paper); cursor: pointer; transition: border-color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out); }
 @media (hover: hover) { .booked__again:hover { border-color: var(--color-paper); } }
 .booked__again:active { background: color-mix(in oklab, var(--color-paper) 12%, transparent); }
+.booked__again--warn { border-color: var(--color-paper); background: var(--color-paper); color: var(--color-ink); }
+@media (hover: hover) { .booked__again--warn:hover { border-color: var(--color-paper-3); background: var(--color-paper-3); } }
+.booked__again--warn:active { border-color: var(--color-paper-2); background: var(--color-paper-2); }
+.booked__again:disabled { cursor: progress; border-color: color-mix(in oklab, var(--color-paper) 18%, transparent); background: color-mix(in oklab, var(--color-paper) 12%, var(--color-ink)); color: var(--color-paper-3); }
 @media (prefers-reduced-motion: reduce) { .booked__again { transition: none; } }
 
 /* the bar now carries a button, and the footer a quiet way in for the barber */

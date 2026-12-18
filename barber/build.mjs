@@ -256,11 +256,12 @@ shop.hours.forEach(([, when, on = []]) => { const t = when.match(/\d{1,2}:\d{2}/
 const appTitle = shop.name ? `${shop.name}, קביעת תור` : 'מספרה, קביעת תור';
 const appDescription = `${shop.name || 'מספרה'}${shop.address ? ` ב${shop.address}` : ''}: מחירים, שעות פתיחה, כתובת וקביעת תור באתר.`;
 const inlineJson = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
-const appData = { tz, slot: shop.slot || 30, hours: byDay, phone: shop.phone, lead: 'בוחרים תספורת, יום ושעה, והתור נקבע כאן באתר.' };
+const cancelHours = 3;   // a customer can give an appointment back on the site until this long before it
+const appData = { tz, slot: shop.slot || 30, hours: byDay, phone: shop.phone, cancelHours, lead: 'בוחרים תספורת, יום ושעה, והתור נקבע כאן באתר.' };
 const appScripts = `<script type="application/json" id="shop-data">${inlineJson(appData)}</script>
 <script src="js/book.js" defer></script>`;
 // what the functions under barber-app/api need to know about the shop
-const serverShop = { tz, slot: shop.slot || 30, days: 7, max: 300, hours: byDay, services: shop.prices.map(([what]) => what) };
+const serverShop = { tz, slot: shop.slot || 30, days: 7, max: 300, cancelHours, hours: byDay, services: shop.prices.map(([what]) => what) };
 
 const page = (st, app = false) => `<!doctype html>
 <html lang="he" dir="rtl">

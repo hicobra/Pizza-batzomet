@@ -1,5 +1,5 @@
 // POST /api/book: take one slot. Body: { date, time, name, phone, service }, all of them needed.
-// Answers 200 { ok }, 400 { error: which field }, 409 { error: 'taken' } when someone got there first.
+// Answers 200 { ok, token }, where the token is what lets this customer cancel later (see cancel.js), 400 { error: which field }, 409 { error: 'taken' } when someone got there first.
 const crypto = require('node:crypto');
 const { shop, offered, store, hasStore, send, body } = require('./_lib');
 
@@ -23,9 +23,10 @@ module.exports = async (req, res) => {
     if (!offered(date).includes(time)) return send(res, 400, { error: 'slot' });
     if (!hasStore) return send(res, 503, { error: 'demo' });
     if ((await store.list()).length >= shop.max) return send(res, 503, { error: 'full' });
-    const booking = { id: crypto.randomUUID().slice(0, 8), date, time, service, name, phone, at: new Date().toISOString() };
+    const token = crypto.randomBytes(16).toString('hex');
+    const booking = { id: crypto.randomUUID().slice(0, 8), date, time, service, name, phone, at: new Date().toISOString(), key: crypto.createHash('sha256').update(token).digest('hex') };
     if (!(await store.claim(date, time, booking))) return send(res, 409, { error: 'taken' });
-    send(res, 200, { ok: true, date, time, service });
+    send(res, 200, { ok: true, date, time, service, token });
   } catch (e) {
     console.error('book', e);
     send(res, 500, { error: 'server' });

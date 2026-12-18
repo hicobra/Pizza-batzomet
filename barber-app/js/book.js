@@ -38,7 +38,7 @@
   const dayOf = (k) => { const d = (today + k) % 7; return { k, d, date: addDays(todayDate, k), phrase: k === 0 ? 'היום' : k === 1 ? 'מחר' : 'ביום ' + names[d] }; };
 
   const state = { service: '', day: null, time: '' };
-  let taken = {}, booked = null, busy = false, step = 1, heroSeen = true;
+  let taken = {}, booked = null, busy = false, step = 1, heroSeen = true, sure = false, shownCan = false;
   // Showing only: when the site has no storage yet, bookings are kept on this phone (see api/_lib.js).
   let demo = false;
   const DEMO = 'barber-demo-bookings';
@@ -81,11 +81,18 @@
     if (state.time && (!state.day || !slots(state.day.k, state.day.d).includes(state.time) || isTaken(state.day.date, state.time))) state.time = '';
   };
 
+  // an appointment can be given back on the site until D.cancelHours before it
+  const H = D.cancelHours || 0, hrs = count(H, 'שעה', 'שעתיים', 'שעות');
+  const left = (b) => { const c = clock(); return Math.round((utc(b.date) - utc(c.date)) / 864e5) * 1440 + mins(b.time) - c.now; };
+  const canCancel = () => !!booked && left(booked) >= H * 60;
+  const cancelRule = () => (canCancel() ? 'אפשר לבטל כאן באתר עד ' + hrs + ' לפני התור.' : 'נשארו פחות מ' + (/^\d/.test(hrs) ? '-' : '') + hrs + ' לתור, ואי אפשר לבטל אותו.');
+  const forget = () => { booked = null; try { localStorage.removeItem('barber-booking'); } catch {} state.day = null; state.time = ''; };
+
   const hoursBox = $('.visit__hours'), visit = $('.visit');
   const can = !!hoursBox && byDay.some(Boolean);
   const base = menu.length ? 0 : 1;   // a shop with no price list is not asked what the appointment is for
   const first = () => (!base && !state.service ? 1 : !state.day ? 2 : !state.time ? 3 : 4);
-  let week, openBtn, done, flow, back, shut, stepEl, sumEl, head, note, body, form, fName, fPhone, fTrap, err, send;
+  let week, said, openBtn, done, flow, back, shut, stepEl, sumEl, head, note, body, form, fName, fPhone, fTrap, err, send;
 
   const field = (id, text, attrs) => {
     const box = el('div', 'field'), lab = el('label', '', text), input = el('input'), bad = el('p', 'field__err');
@@ -152,7 +159,7 @@
     },
     done: (box) => {
       const when = el('p', 'flow__when'); when.append(el('span', '', dayText(booked.date)), ' ', el('span', '', 'בשעה ' + booked.time));
-      box.append(when, el('p', 'flow__text', (booked.service ? booked.service + '. ' : '') + 'נתראה במספרה.'), changeLine('flow__text'));
+      box.append(when, el('p', 'flow__text', (booked.service ? booked.service + '. ' : '') + 'נתראה במספרה.'), el('p', 'flow__text', cancelRule()));
       const ok = el('button', 'btn flow__go', 'סגירה'); ok.type = 'button'; ok.addEventListener('click', () => flow.close());
       box.append(ok);
     },
@@ -176,23 +183,18 @@
   function openFlow() {
     if (!can) return;
     if (booked) { bring(done); done.focus({ preventScroll: true }); return; }
-    tidy();
+    tidy(); said.hidden = true;
     if (!flow.open) { if (flow.showModal) flow.showModal(); else flow.setAttribute('open', ''); }
     show(first()); render();
   }
-
-  const changeLine = (cls) => {
-    const p = el('p', cls, 'צריך לבטל או לשנות? ');
-    if (D.phone) { const a = el('a', 'link', D.phone); a.href = 'tel:' + D.phone.replace(/[^\d+]/g, ''); a.dir = 'ltr'; p.append('התקשרו ', a); } else p.append('דברו איתנו.');
-    return p;
-  };
 
   if (can) {
     // on the page: the button that opens the booking, and the appointment once it is taken
     week = el('div', 'week'); week.id = 'when';
     openBtn = el('button', 'btn book__go', 'לקביעת תור'); openBtn.type = 'button'; openBtn.addEventListener('click', openFlow);
     done = el('div', 'booked'); done.hidden = true; done.tabIndex = -1; done.setAttribute('role', 'status');
-    week.append(openBtn, done); hoursBox.append(week);
+    said = el('p', 'week__ask'); said.setAttribute('role', 'status'); said.hidden = true;
+    week.append(said, openBtn, done); hoursBox.append(week);
 
     // the booking itself, over the whole screen
     flow = el('dialog', 'flow'); flow.setAttribute('aria-labelledby', 'flow-h');
@@ -275,7 +277,7 @@
     try { const r = await fetch('/api/book', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(want) }); status = r.status; answer = await r.json().catch(() => ({})); } catch { status = 0; }
     busy = false; send.disabled = back.disabled = false; send.textContent = 'קביעת התור';
     if (status === 200 && answer.ok) {
-      booked = { date: want.date, time: want.time, service: want.service };
+      booked = { date: want.date, time: want.time, service: want.service, token: answer.token || '' };
       try { localStorage.setItem('barber-booking', JSON.stringify(booked)); } catch {}
       state.day = null; state.time = '';
       showDone(); if (flow.open) show('done'); render();
@@ -293,16 +295,47 @@
     fail('לא הצלחנו לקבוע את התור. נסו שוב' + (D.phone ? ', או התקשרו ' + D.phone + '.' : '.'));
   }
 
-  // the appointment as the page keeps showing it, until its time passes or the barber cancels it
+  // the appointment as the page keeps showing it, until its time passes or it is cancelled
   function showDone() {
+    sure = false; shownCan = canCancel();
     done.textContent = '';
+    const acts = el('div', 'booked__acts'), oops = el('p', 'booked__err'); oops.setAttribute('role', 'alert'); oops.hidden = true;
     const again = el('button', 'booked__again', 'קביעת תור נוסף'); again.type = 'button';
-    again.addEventListener('click', () => {
-      booked = null; try { localStorage.removeItem('barber-booking'); } catch {}
-      state.day = null; state.time = ''; openFlow();
-    });
+    again.addEventListener('click', () => { forget(); openFlow(); });
+    const plain = () => {
+      sure = false; acts.textContent = '';
+      if (shownCan) {
+        const cancel = el('button', 'booked__again', 'ביטול התור'); cancel.type = 'button';
+        cancel.addEventListener('click', () => {
+          sure = true; acts.textContent = '';
+          const yes = el('button', 'booked__again booked__again--warn', 'כן, לבטל'), no = el('button', 'booked__again', 'לא');
+          yes.type = no.type = 'button';
+          no.addEventListener('click', () => { plain(); $('.booked__again', acts).focus(); });
+          yes.addEventListener('click', async () => {
+            yes.disabled = no.disabled = true; oops.hidden = true;
+            const r = await cancelBooking();
+            if (r === 'ok') { forget(); said.textContent = 'התור בוטל.'; said.hidden = false; render(); load(); openBtn.focus(); return; }
+            if (r === 'late') { showDone(); return; }
+            yes.disabled = no.disabled = false; oops.textContent = 'לא הצלחנו לבטל את התור. נסו שוב.'; oops.hidden = false;
+          });
+          acts.append(el('p', 'booked__sure', 'לבטל את התור?'), yes, no); no.focus();
+        });
+        acts.append(cancel);
+      }
+      acts.append(again);
+    };
+    plain();
     done.append(el('h3', 'booked__head', 'התור שלך'), el('p', 'booked__when', dayText(booked.date) + ', בשעה ' + booked.time),
-      el('p', 'booked__note', (booked.service ? booked.service + '. ' : '') + 'נתראה במספרה.'), changeLine('booked__change'), again);
+      el('p', 'booked__note', (booked.service ? booked.service + '. ' : '') + 'נתראה במספרה.'), el('p', 'booked__change', cancelRule()), oops, acts);
+  }
+  // give the appointment back: on the server with the token it handed out, or in the phone's own list when only showing
+  async function cancelBooking() {
+    if (!canCancel()) return 'late';
+    if (demo) { demoSave(demoList().filter((b) => !(b.date === booked.date && b.time === booked.time))); return 'ok'; }
+    try {
+      const r = await fetch('/api/cancel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ date: booked.date, time: booked.time, token: booked.token || '' }) });
+      return r.status === 200 || r.status === 404 ? 'ok' : r.status === 409 ? 'late' : 'fail';
+    } catch { return 'fail'; }
   }
 
   // which times are already taken; asked again every minute, and whenever a booking is tried
@@ -318,7 +351,7 @@
       taken = fresh;
       // a booking kept on this phone is shown until its time passes, or until the barber cancels it
       const gone = !!booked && !isTaken(booked.date, booked.time);
-      if (gone) { booked = null; try { localStorage.removeItem('barber-booking'); } catch {} }
+      if (gone) forget();
       if (same && !gone) return;   // nothing moved: leave the screen as it is
     } catch { return; }
     if (!can) return;
@@ -338,5 +371,7 @@
   }
   bar.hidden = false; bar.inert = true; render();
   load(); setInterval(load, 60000);
+  // the cancel button leaves the page when the appointment comes within the limit
+  setInterval(() => { if (booked && !sure && canCancel() !== shownCan) showDone(); }, 30000);
   window.addEventListener('storage', (e) => { if (e.key === DEMO) load(); });
 })();
