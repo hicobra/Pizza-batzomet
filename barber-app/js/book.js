@@ -132,7 +132,7 @@
       for (let k = 0; k < 7; k++) {
         const day = dayOf(k), h = byDay[day.d], open = free(k, day.d).length > 0, t = utc(day.date);
         const name = (k === 0 ? 'היום' : k === 1 ? 'מחר' : 'יום ' + names[day.d]) + ', ' + t.getUTCDate() + '.' + (t.getUTCMonth() + 1);
-        const side = open ? (k === 0 ? 'עד ' + h[1] : h[0] + ' עד ' + h[1]) : !h ? 'סגור' : slots(k, day.d).length ? 'אין שעות פנויות' : 'נסגר להיום';
+        const side = open ? (k === 0 ? 'עד ' + h[1] : h[0] + ' עד ' + h[1]) : !h ? 'סגור' : slots(k, day.d).length ? 'מלא' : 'נסגר להיום';
         const b = option(name, side, !!state.day && state.day.k === k); b.dataset.k = k; b.disabled = !open;
         b.addEventListener('click', () => { if (!state.day || state.day.k !== k) state.time = ''; state.day = day; show(first()); });
         g.append(b);
